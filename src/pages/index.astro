@@ -1,5 +1,8 @@
 ---
+// the home page. each section lives in src/components, this file just lists them in order.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import BackgroundEffects from '../components/BackgroundEffects.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
 import Ticker from '../components/Ticker.astro';
 import SiteNav from '../components/SiteNav.astro';
 import Hero from '../components/Hero.astro';
@@ -9,6 +12,10 @@ import Schedule from '../components/Schedule.astro';
 import Wod from '../components/Wod.astro';
 import Excuses from '../components/Excuses.astro';
 import Community from '../components/Community.astro';
+import Contact from '../components/Contact.astro';
+import Careers from '../components/Careers.astro';
+import Footer from '../components/Footer.astro';
+import TrialModal from '../components/TrialModal.astro';
 
 // structured data so search engines understand this is a crossfit gym in hyderabad,
 // with the address, phone and hours. it ends up as json in the page head.
@@ -56,15 +63,12 @@ const gymInfo = {
 >
 <script slot="head" type="application/ld+json" set:html={JSON.stringify(gymInfo)}/>
 
-<canvas id="confetti"></canvas>
-<div id="drops"></div>
-
-<button class="theme-btn" id="themeBtn"><span id="themeIcon">☀️</span><span id="themeLabel">Light</span></button>
+<BackgroundEffects/>
+<ThemeToggle/>
 
 <Ticker/>
 <SiteNav/>
 <Hero/>
-
 <div class="section-divider"></div>
 
 <Offer/>
@@ -85,61 +89,17 @@ const gymInfo = {
 <Community/>
 <div class="section-divider"></div>
 
-<!-- ══ CONTACT ══ -->
-<div class="section-wrap reveal" id="contact">
-  <div class="section-label">Don't Wait</div>
-  <h2 class="section-title">Reach Us Now</h2>
-  <p class="section-body">The box is open and ready. Come in, say hi, get humbled.</p>
-  <div class="contact-grid">
-    <a class="contact-card" href="tel:+919811176700"><div class="cc-label">📞 Call / WhatsApp</div><div class="cc-value">+91 98111 76700</div></a>
-    <a class="contact-card ig" href="https://instagram.com/crossfithiteccity" target="_blank" rel="noopener">
-      <svg class="ig-icon" viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" stroke="#E1306C" stroke-width="2"/><circle cx="12" cy="12" r="4" stroke="#E1306C" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1" fill="#E1306C"/></svg>
-      <div class="cc-label">Instagram</div><div class="cc-value">@crossfithiteccity</div>
-    </a>
-    <a class="contact-card full" href="https://share.google/ez5UWl0daaJvxQwB5" target="_blank" rel="noopener"><div class="cc-label">📍 CrossFit HITEC City · Get Directions</div><div class="cc-value">First Floor East Wing Block A, International Tech Park Hyderabad, Survey No. 64/2, Plot 17, Madhapur, Hyderabad 500081</div></a>
-  </div>
-
-  <div class="trial-box">
-    <h3>Ready to Stop Scrolling and Start Lifting?</h3>
-    <p>Your first class is on us. DM us on Instagram or call to book your free trial session. No experience needed, just show up.</p>
-    <a class="btn-white js-trial" href="https://instagram.com/crossfithiteccity" target="_blank" rel="noopener" onclick="fireConfetti()">🔥 Book My Free Trial</a>
-  </div>
-</div>
-
+<Contact/>
 <div class="section-divider"></div>
 
-<!-- ══ CAREERS ══ -->
-<div class="section-wrap reveal" id="careers">
-  <div class="section-label">Careers</div>
-  <h2 class="section-title">Coach With Us</h2>
-  <p class="section-body">We are always on the lookout for amazing crossfit coaches. If you can fix a squat, run a room, and genuinely care about people getting stronger, we should talk.</p>
-  <div class="contact-grid">
-    <a class="contact-card ig" href="https://instagram.com/crossfithiteccity" target="_blank" rel="noopener">
-      <svg class="ig-icon" viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" stroke="#E1306C" stroke-width="2"/><circle cx="12" cy="12" r="4" stroke="#E1306C" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1" fill="#E1306C"/></svg>
-      <div class="cc-label">DM us on Instagram</div><div class="cc-value">@crossfithiteccity</div>
-    </a>
-    <a class="contact-card" href="https://wa.me/919811176700"><div class="cc-label">💬 WhatsApp us</div><div class="cc-value">+91 98111 76700</div></a>
-    <a class="contact-card full" href="mailto:akshit@unlockhealth.co.in"><div class="cc-label">📧 Or drop us a mail</div><div class="cc-value">akshit@unlockhealth.co.in</div></a>
-  </div>
-</div>
+<Careers/>
+<Footer/>
 
-<footer>© CrossFit HITEC City · All Reps Reserved · No Excuses · <a href="https://instagram.com/crossfithiteccity" target="_blank">@crossfithiteccity</a></footer>
-
-<!-- ══ TRIAL MODAL ══ -->
-<!-- pops up when any free trial button is clicked, lets people pick instagram or whatsapp -->
-<div class="modal-overlay" id="trialModal" hidden>
-  <div class="modal-card">
-    <button class="modal-close" aria-label="Close">✕</button>
-    <h3>Book Your Free Trial</h3>
-    <p>Pick whichever is easier. We reply on both, fast.</p>
-    <a class="modal-btn ig" href="https://instagram.com/crossfithiteccity" target="_blank" rel="noopener">📲 DM on Instagram</a>
-    <a class="modal-btn wa" href="https://wa.me/919811176700?text=Hi!%20I%20want%20to%20book%20my%20free%20trial%20class%20at%20CrossFit%20HITEC%20City." target="_blank" rel="noopener">💬 WhatsApp Us</a>
-  </div>
-</div>
+<TrialModal/>
 
 {/* is:inline tells astro to leave these scripts alone. they still live in public/js
     and share globals with each other, so bundling them would break things for now */}
-<script is:inline src="js/wods.js?v=2"></script>
-<script is:inline src="js/excuses.js?v=2"></script>
-<script is:inline src="js/main.js?v=4"></script>
+<script is:inline src="/js/wods.js?v=2"></script>
+<script is:inline src="/js/excuses.js?v=2"></script>
+<script is:inline src="/js/main.js?v=4"></script>
 </BaseLayout>
