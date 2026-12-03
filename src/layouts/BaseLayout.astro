@@ -3,6 +3,7 @@
 // every page needs (meta tags, social share preview, favicons, fonts, styles).
 // a page can add its own extra head tags through the "head" slot.
 import { Font } from 'astro:assets';
+import Analytics from '../components/Analytics.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -77,5 +78,7 @@ const shareImage = new URL('/og-image.png', Astro.site);
     }, { threshold: 0.1 });
     document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
   </script>
+
+  <Analytics/>
 </body>
 </html>

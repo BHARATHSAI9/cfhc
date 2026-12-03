@@ -1,0 +1,15 @@
+---
+// cloudflare web analytics: page views, visitors, where they came from and how fast
+// the page felt. no personal data, so no cookie banner needed.
+// the token isn't a secret (every visitor's browser sees it) and it only counts visits
+// on crossfithiteccity.com, so local tests and the workers.dev copy don't add noise.
+// stats live in the cloudflare dashboard under web analytics.
+const TOKEN = 'd8694fe6bf6a4a65b1691491f9519975';
+
+// only in real builds, so `npm run dev` stays quiet
+const show = import.meta.env.PROD;
+---
+
+{show && (
+  <script is:inline type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: TOKEN })}></script>
+)}
