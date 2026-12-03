@@ -1,7 +1,8 @@
 ---
 // one person's card in the team section: photo, optional tag, name and a short bio.
 // photos are a mixed bag, so they're cropped square and greyed out so the row looks
-// like one set. colour comes back on hover
+// like one set. colour comes back on hover, or on phones (which can't hover) while the
+// card scrolls through the middle of the screen
 import { Image } from 'astro:assets';
 import type { Person } from '../data/team';
 
@@ -33,12 +34,23 @@ const { person } = Astro.props;
   </div>
 </div>
 
+<script>
+  // phones and tablets can't hover, so there a card counts as "hovered" while it's in the
+  // middle part of the screen. astro only adds this script once, however many cards there are.
+  if (window.matchMedia('(hover: none)').matches) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) entry.target.classList.toggle('in-view', entry.isIntersecting);
+    }, { rootMargin: '-30% 0px -30% 0px' });
+    document.querySelectorAll('.coach-card').forEach((card) => observer.observe(card));
+  }
+</script>
+
 <style>
   .coach-card{background:var(--bg2);border:1px solid var(--border);border-radius:6px;overflow:hidden;transition:border-color .2s,transform .2s}
   .coach-card:hover{border-color:var(--orange);transform:translateY(-3px)}
   /* height:auto stops the img's height attribute from overriding the square crop */
   .coach-photo{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;object-position:center 28%;display:block;filter:grayscale(1);transition:filter .3s}
-  .coach-card:hover .coach-photo{filter:grayscale(0)}
+  .coach-card:hover .coach-photo,.coach-card.in-view .coach-photo{filter:grayscale(0)}
   .coach-info{padding:1rem 1.1rem 1.25rem}
   .coach-name{font-family:var(--font-display);font-size:1.4rem;letter-spacing:.03em;color:var(--text);margin-bottom:.35rem}
   .coach-about{font-size:.85rem;color:var(--text2);line-height:1.5}
