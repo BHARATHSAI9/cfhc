@@ -52,3 +52,11 @@ export const { photos } = result.data;
 export const heroes = photos.filter((p) => p.spot === 'hero');
 export const galleryPhotos = photos.filter((p) => p.spot === 'gallery');
 export const anywherePhotos = photos.filter((p) => p.spot === 'anywhere');
+
+// for a section that wants one particular photo, like findPhoto('cfhc-551.jpg').
+// a wrong name stops the build instead of quietly leaving a gap on the page.
+export function findPhoto(file: string): Photo {
+  const found = photos.find((p) => p.file === file);
+  if (!found) throw new Error(`there's no "${file}" in src/data/gallery.json`);
+  return found;
+}

@@ -17,14 +17,14 @@
     {"photo": "cfhc-822.jpg", "spot": "gallery", "alt": "A parent and a young child cheer from the side of the floor, both smiling"},
     {"photo": "cfhc-946.jpg", "spot": "gallery", "alt": "Black and white photo of a coach reaching out a hand to help an athlete up off the floor"},
     {"photo": "cfhc-90.jpg", "spot": "anywhere", "alt": "Black and white photo of an athlete in a push-up position beside a bumper plate"},
-    {"photo": "cfhc-493.jpg", "spot": "anywhere", "alt": "A coach with a clipboard checks on an athlete lying on the floor after the workout"},
+    {"photo": "cfhc-493.jpg", "spot": "anywhere", "alt": "A coach with a clipboard checks on an athlete lying on the floor after the workout", "focus": "45% 55%"},
     {"photo": "cfhc-517.jpg", "spot": "anywhere", "alt": "A coach raises a clipboard to start the heat as a judge looks on, the clock reading 16:00"},
-    {"photo": "cfhc-545.jpg", "spot": "anywhere", "alt": "An athlete holds a barbell in the front rack next to the rig"},
+    {"photo": "cfhc-545.jpg", "spot": "anywhere", "alt": "An athlete holds a barbell in the front rack next to the rig", "focus": "48% 40%"},
     {"photo": "cfhc-553.jpg", "spot": "anywhere", "alt": "A coach holding the scoresheets talks to athletes waiting for their heat"},
     {"photo": "cfhc-599.jpg", "spot": "anywhere", "alt": "An athlete lifts a loaded barbell off the floor while others watch from behind"},
-    {"photo": "cfhc-671.jpg", "spot": "anywhere", "alt": "A judge watches an athlete hold a barbell at the shoulders"},
-    {"photo": "cfhc-692.jpg", "spot": "anywhere", "alt": "Black and white photo of an athlete dropping into a burpee beside a barbell"},
+    {"photo": "cfhc-671.jpg", "spot": "anywhere", "alt": "A judge watches an athlete hold a barbell at the shoulders", "focus": "42% 50%"},
+    {"photo": "cfhc-692.jpg", "spot": "anywhere", "alt": "Black and white photo of an athlete dropping into a burpee beside a barbell", "focus": "48% 65%"},
     {"photo": "cfhc-832.jpg", "spot": "anywhere", "alt": "Black and white photo of two coaches in CrossFit HITEC City t-shirts checking scores"},
-    {"photo": "edit-cfhc-32.jpg", "spot": "anywhere", "alt": "An athlete drives a loaded barbell overhead in front of a busy crowd"}
+    {"photo": "edit-cfhc-32.jpg", "spot": "anywhere", "alt": "An athlete drives a loaded barbell overhead in front of a busy crowd", "focus": "48% 45%"}
   ]
 }

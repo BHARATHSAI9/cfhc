@@ -1,25 +1,83 @@
 ---
-// real stuff we actually offer. keeps the "more than a regular gym" message up top.
+// what you get at the box: the five things we offer, each with a real photo from the
+// box. this is "what we offer" and the old "more than a gym" section in one, since they
+// kept saying the same things.
+import { Image } from 'astro:assets';
+import { findPhoto } from '../data/gallery';
+
+const offers = [
+  {
+    name: 'Group CrossFit classes',
+    text: 'Coach-led sessions, never the same workout twice, scaled to whatever level you walk in at, from first timer to beast mode. The heart of the box.',
+    photo: findPhoto('edit-cfhc-32.jpg'),
+  },
+  {
+    name: 'Personal training',
+    text: 'One-on-one coaching built around your goals, at your pace. We go where you want to go.',
+    photo: findPhoto('cfhc-671.jpg'),
+  },
+  {
+    name: 'Open gym',
+    text: 'Your space, your time. CrossFit, Hyrox and regular gym equipment all on the floor, so you can drop in outside class hours and train your way.',
+    photo: findPhoto('cfhc-545.jpg'),
+  },
+  {
+    name: 'Hyrox training',
+    text: 'Focused prep for Hyrox: running plus functional stations, the way the race actually hits.',
+    photo: findPhoto('cfhc-692.jpg'),
+  },
+  {
+    name: 'A strong community',
+    text: "The one thing a regular gym can't hand you. People who cheer you through your last rep, and Saturday team workouts you'll hate, love and come back for.",
+    photo: findPhoto('cfhc-493.jpg'),
+  },
+];
 ---
 
 <div class="section-wrap" id="offer">
-  <div class="section-label">What We Offer</div>
   <h2 class="section-title">This Isn't a Regular Gym</h2>
-  <p class="section-body">No guessing what to do, no working out alone in the corner. You get coached classes, real programming, and people who know your name. Here's what that looks like.</p>
-  <div class="community-grid">
-    <div class="community-card"><div class="emoji">🏋️</div><h4>Group CrossFit Classes</h4><p>Coach-led sessions, never the same workout twice, scaled to whatever level you walk in at. the heart of the box.</p></div>
-    <div class="community-card"><div class="emoji">🎯</div><h4>Personal Training</h4><p>One-on-one coaching built around your goals, at your pace. we go where you want to go.</p></div>
-    <div class="community-card"><div class="emoji">🕒</div><h4>Open Gym</h4><p>Your space, your time. crossfit, hyrox and traditional gym equipment all on the floor, so you can drop in outside class hours and train your way.</p></div>
-    <div class="community-card"><div class="emoji">🏃</div><h4>Hyrox Training</h4><p>Focused prep for Hyrox. running plus functional stations, the way the race actually hits.</p></div>
-    <div class="community-card"><div class="emoji">🤝</div><h4>Strong Community</h4><p>The one thing a regular gym can't hand you. strangers who cheer you through your last rep.</p></div>
-  </div>
+  <p class="section-body">No guessing what to do, no working out alone in the corner. You get coached classes, real programming, and people who know your name.</p>
+
+  <ul class="offer-list">
+    {offers.map((offer) => (
+      <li class="offer-item">
+        {/* square crops, so each photo's focus point keeps the athlete in frame */}
+        <Image
+          class="offer-photo"
+          src={offer.photo.image}
+          alt={offer.photo.alt}
+          widths={[240, 480]}
+          sizes="(max-width: 600px) 104px, 192px"
+          quality={72}
+          loading="lazy"
+          style={`object-position:${offer.photo.focus}`}
+        />
+        <div>
+          <h3 class="offer-name">{offer.name}</h3>
+          <p class="offer-text">{offer.text}</p>
+        </div>
+      </li>
+    ))}
+  </ul>
+
   <p class="offer-note">New here? Your first class is on us.</p>
-  <div class="button-row">
-    <a class="btn-primary js-trial" href="https://instagram.com/crossfithiteccity" target="_blank" rel="noopener">📲 DM us to book it →</a>
-  </div>
+  <a class="btn-primary js-trial" href="https://instagram.com/crossfithiteccity" target="_blank" rel="noopener">📲 DM us to book it</a>
 </div>
 
 <style>
-  /* the small "new here?" line above the booking button */
-  .offer-note{font-size:1rem;color:var(--text2);font-family:var(--font-condensed);letter-spacing:.05em;text-align:center;margin-top:1.5rem;margin-bottom:1rem}
+  /* a plain list with thin lines between the rows, no cards */
+  .offer-list{list-style:none;margin:2.5rem 0 2.25rem;border-top:1px solid var(--border)}
+  .offer-item{display:grid;grid-template-columns:12rem minmax(0,1fr);gap:2rem;align-items:center;padding:1.5rem 0;border-bottom:1px solid var(--border)}
+  /* height:auto stops the img's height attribute from overriding the square crop */
+  .offer-photo{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:3px;display:block}
+  .offer-name{font-family:var(--font-display);font-weight:400;font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1;letter-spacing:.02em;color:var(--text);margin-bottom:.5rem}
+  .offer-text{color:var(--text2);line-height:1.6;max-width:36rem}
+  .offer-note{font-family:var(--font-condensed);font-size:1.15rem;color:var(--text);margin-bottom:1rem}
+
+  /* phones: a smaller photo on the left keeps each row short */
+  @media (max-width:600px){
+    .offer-item{grid-template-columns:6.5rem minmax(0,1fr);gap:1rem;padding:1.1rem 0}
+    .offer-name{font-size:1.55rem;margin-bottom:.35rem}
+    .offer-text{font-size:.92rem;line-height:1.5}
+  }
 </style>
