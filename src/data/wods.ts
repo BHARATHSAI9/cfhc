@@ -1,9 +1,22 @@
-// wod config. data only, no logic, so adding or editing workouts never touches main.js.
+// the workouts for the wod generator. data only, no logic, so adding or editing
+// workouts never touches the generator code in Wod.astro.
 // gym list is mostly the classic crossfit benchmarks (the girls and a couple of hero wods)
 // with the usual metric loads, home list is bodyweight benchmarks plus a few of our own.
 // every wod has a matching rx and scaled version so the two buttons stay in sync.
 
-const WODS = {
+export interface Wod {
+  name: string;
+  // how it's scored, e.g. "21-15-9, For Time" or "AMRAP 20"
+  format: string;
+  // the small label under the workout, e.g. "Classic Benchmark" or "Hero WOD"
+  type: string;
+  emoji: string;
+  // the full workout as written for each level
+  rx: string;
+  scaled: string;
+}
+
+export const WODS: { gym: Wod[]; home: Wod[] } = {
   gym: [
     {name:"Fran", format:"21-15-9, For Time", type:"Classic Benchmark", emoji:"💀",
       rx:"Thrusters (42.5/30 kg) · Pull-ups",

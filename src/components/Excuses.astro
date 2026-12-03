@@ -1,6 +1,6 @@
 ---
 // excuse buster 3000. tap the button, get an excuse and our comeback.
-// the excuses live in public/js/excuses.js
+// the excuses live in src/data/excuses.ts
 ---
 
 <div class="section-wrap reveal" id="excuses">
@@ -12,13 +12,35 @@
     <div class="reply-text" id="replyText"></div>
   </div>
   <div class="button-row">
-    <button class="btn-primary" onclick="bustExcuse()">😬 I have an excuse...</button>
+    <button class="btn-primary" id="excuseBtn">😬 I have an excuse...</button>
   </div>
 </div>
+
+<script>
+  import { byId } from '../scripts/dom';
+  import { EXCUSES } from '../data/excuses';
+
+  const excuseText = byId('excuseText');
+  const replyText = byId('replyText');
+
+  // pick a random excuse. both lines fade out (.18s in the css), the words swap
+  // just after the fade ends, then they fade back in
+  byId('excuseBtn').addEventListener('click', () => {
+    const [excuse, comeback] = EXCUSES[Math.floor(Math.random() * EXCUSES.length)];
+    excuseText.style.opacity = '0';
+    replyText.style.opacity = '0';
+    setTimeout(() => {
+      excuseText.textContent = `"${excuse}"`;
+      replyText.textContent = `→ ${comeback}`;
+      excuseText.style.opacity = '1';
+      replyText.style.opacity = '1';
+    }, 200);
+  });
+</script>
 
 <style>
   .excuse-card{background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:1.5rem 1.75rem;margin-bottom:1.25rem;transition:background .3s;position:relative;overflow:hidden;max-width:660px}
   .excuse-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:#E87722}
-  .excuse-text{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-size:1.05rem;color:var(--text2);margin-bottom:.75rem;min-height:2.5rem;transition:opacity .2s}
-  .reply-text{font-family:'Barlow Condensed',sans-serif;font-size:1.15rem;font-weight:700;color:var(--orange);transition:opacity .2s}
+  .excuse-text{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-size:1.05rem;color:var(--text2);margin-bottom:.75rem;min-height:2.5rem;transition:opacity .18s}
+  .reply-text{font-family:'Barlow Condensed',sans-serif;font-size:1.15rem;font-weight:700;color:var(--orange);transition:opacity .18s}
 </style>

@@ -1,6 +1,6 @@
 ---
 // the wod generator. pick box or home, roll a workout, flip between scaled and rx.
-// the workouts live in public/js/wods.js and main.js does the rolling
+// the workouts live in src/data/wods.ts, the script below does the rolling
 ---
 
 <div class="section-wrap reveal" id="wod">
@@ -16,7 +16,7 @@
     <div class="wod-meta" id="wodMeta"></div>
     <div class="wod-actions">
       <button class="wod-btn hot" id="genBtn">🎲 Generate WOD</button>
-      <div class="wod-level" id="wodLevel" style="display:none" role="group" aria-label="Difficulty">
+      <div class="wod-level" id="wodLevel" hidden role="group" aria-label="Difficulty">
         <button class="wod-btn level-btn" data-level="scaled">📉 Scaled</button>
         <button class="wod-btn level-btn hot" data-level="rx">💀 RX</button>
       </div>
@@ -24,6 +24,79 @@
   </div>
   <p class="wod-note">⚠️ Side effects: lying on the floor, questioning your choices, and coming back tomorrow.</p>
 </div>
+
+<script>
+  import { byId } from '../scripts/dom';
+  import { WODS, type Wod } from '../data/wods';
+
+  type Mode = keyof typeof WODS;
+  type Level = 'rx' | 'scaled';
+
+  let mode: Mode = 'gym';
+  let level: Level = 'rx';
+  let wod: Wod | null = null;
+
+  const display = byId('wodDisplay');
+  const meta = byId('wodMeta');
+  const levelBox = byId('wodLevel');
+  const genBtn = byId('genBtn');
+
+  // a span with an optional class and some text. textContent keeps the text as plain text
+  function span(className: string, text: string) {
+    const el = document.createElement('span');
+    if (className) el.className = className;
+    el.textContent = text;
+    return el;
+  }
+
+  // fade the old workout out, swap in the new one, fade it back in
+  function render(w: Wod) {
+    display.style.opacity = '0';
+    setTimeout(() => {
+      display.replaceChildren(span('wod-name', `${w.emoji} ${w.name}`), span('wod-format', w.format), span('wod-moves', w[level]));
+      display.style.opacity = '1';
+    }, 180);
+    meta.replaceChildren(span('', level === 'rx' ? 'RX' : 'Scaled'), w.type);
+  }
+
+  // flip the orange 'hot' highlight to whichever button in the group is now picked
+  function setActive(selector: string, attr: string, value: string) {
+    document.querySelectorAll<HTMLElement>(selector).forEach((b) => b.classList.toggle('hot', b.dataset[attr] === value));
+  }
+
+  // roll a random workout for the current spot, never the same one twice in a row.
+  // a fresh roll always starts on rx, and the scaled / rx buttons just swap the text
+  function generate() {
+    const list = WODS[mode];
+    let next: Wod;
+    do {
+      next = list[Math.floor(Math.random() * list.length)];
+    } while (list.length > 1 && next === wod);
+    wod = next;
+    level = 'rx';
+    setActive('.level-btn', 'level', level);
+    render(wod);
+    levelBox.hidden = false;
+    genBtn.textContent = '🎲 Another One';
+  }
+
+  document.querySelectorAll<HTMLElement>('.mode-btn').forEach((b) =>
+    b.addEventListener('click', () => {
+      mode = b.dataset.mode as Mode;
+      setActive('.mode-btn', 'mode', mode);
+      generate();
+    }),
+  );
+  document.querySelectorAll<HTMLElement>('.level-btn').forEach((b) =>
+    b.addEventListener('click', () => {
+      if (!wod) return;
+      level = b.dataset.level as Level;
+      setActive('.level-btn', 'level', level);
+      render(wod);
+    }),
+  );
+  genBtn.addEventListener('click', generate);
+</script>
 
 <style>
   .wod-card{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:1.75rem;margin-bottom:1rem;transition:background .3s,border-color .3s;position:relative;overflow:hidden;max-width:660px}
@@ -40,6 +113,8 @@
   .wod-meta :global(span){color:var(--orange);margin-right:.5rem}
   .wod-actions{display:flex;gap:.6rem;margin-top:1rem;flex-wrap:wrap;align-items:center}
   .wod-level{display:inline-flex;gap:.5rem}
+  /* the display above would otherwise beat the browser's own rule that hides [hidden] things */
+  .wod-level[hidden]{display:none}
   .wod-btn{background:transparent;border:1px solid var(--border2);color:var(--text2);font-family:'Barlow Condensed',sans-serif;font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:.5rem 1rem;border-radius:3px;cursor:pointer;transition:all .2s}
   .wod-btn:hover{border-color:var(--orange);color:var(--orange)}
   .wod-btn.hot{background:var(--orange);border-color:var(--orange);color:#fff}

@@ -1,9 +1,12 @@
-// excuse buster config. data only, no logic, so adding more never touches main.js.
+// the excuses for excuse buster 3000. data only, no logic, so adding more never
+// touches the code in Excuses.astro.
 // tuned for our actual crowd around hitec city: it folks, business owners and homemakers.
 // keep the tone cheeky but kind, and let the reply always nudge them to just show up.
 // each entry is [the excuse, our comeback].
 
-const EXCUSES = [
+export type Excuse = [excuse: string, comeback: string];
+
+export const EXCUSES: Excuse[] = [
   // the it crowd
   ["My calendar is back-to-back meetings.", "Ours is a 6am meeting with a barbell, and nobody declines that one. Book the early slot."],
   ["I'm on US shift, I'm up half the night.", "The box is open 6am to 9pm. There's a class for whatever your body clock is doing."],
