@@ -1,9 +1,9 @@
 ---
-// the floating light / dark switch in the top right corner. it remembers the choice,
-// and on a first visit it follows the phone or laptop's own light / dark setting
+// the floating light / dark switch in the top right corner. the site is always light
+// until someone taps this, and then it remembers their choice for next time
 ---
 
-<button class="theme-btn" id="themeBtn"><span id="themeIcon">☀️</span><span id="themeLabel">Light</span></button>
+<button class="theme-btn" id="themeBtn"><span id="themeIcon">🌙</span><span id="themeLabel">Dark</span></button>
 
 <script>
   import { byId } from '../scripts/dom';
@@ -13,21 +13,24 @@
   const themeIcon = byId('themeIcon');
   const themeLabel = byId('themeLabel');
 
-  const saved = localStorage.getItem('cf-theme');
-  let dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme:dark)').matches;
+  // the old version saved a theme for everyone on their first visit, even if they never
+  // touched the button, so this uses a new name to start everyone fresh on light
+  const KEY = 'cfhc-theme';
+  let dark = localStorage.getItem(KEY) === 'dark';
 
   // the button always offers the other theme, so in dark mode it says "light"
   function applyTheme(isDark: boolean) {
     html.setAttribute('data-theme', isDark ? 'dark' : 'light');
     themeIcon.textContent = isDark ? '☀️' : '🌙';
     themeLabel.textContent = isDark ? 'Light' : 'Dark';
-    localStorage.setItem('cf-theme', isDark ? 'dark' : 'light');
   }
 
   applyTheme(dark);
   themeBtn.addEventListener('click', () => {
     dark = !dark;
     applyTheme(dark);
+    // only a real tap gets remembered
+    localStorage.setItem(KEY, dark ? 'dark' : 'light');
   });
 </script>
 
