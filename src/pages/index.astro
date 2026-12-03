@@ -16,6 +16,7 @@ import Contact from '../components/Contact.astro';
 import Careers from '../components/Careers.astro';
 import Footer from '../components/Footer.astro';
 import TrialModal from '../components/TrialModal.astro';
+import { hours } from '../data/schedule';
 
 // structured data so search engines understand this is a crossfit gym in hyderabad,
 // with the address, phone and hours. it ends up as json in the page head.
@@ -39,20 +40,13 @@ const gymInfo = {
   },
   hasMap: 'https://share.google/ez5UWl0daaJvxQwB5',
   areaServed: 'Hyderabad',
-  openingHoursSpecification: [
-    {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-      opens: '06:00',
-      closes: '21:00',
-    },
-    {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: ['Saturday'],
-      opens: '08:00',
-      closes: '18:00',
-    },
-  ],
+  // the box hours come from src/data/schedule.json, same as the schedule section
+  openingHoursSpecification: hours.map((h) => ({
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: h.days,
+    opens: h.opens,
+    closes: h.closes,
+  })),
 };
 ---
 

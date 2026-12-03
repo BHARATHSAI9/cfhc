@@ -1,0 +1,27 @@
+{
+  "boxHours": [
+    { "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "when": "Monday to Friday", "opens": "06:00", "closes": "21:00" },
+    { "days": ["Saturday"], "when": "on Saturday", "opens": "08:00", "closes": "18:00" }
+  ],
+  "cards": [
+    {
+      "title": "Monday to Friday",
+      "groups": [
+        { "label": "Morning", "classes": [{ "time": "06:00" }, { "time": "07:00" }, { "time": "08:00" }, { "time": "09:00" }, { "time": "10:00" }] },
+        { "label": "Evening", "classes": [{ "time": "16:00" }, { "time": "17:00" }, { "time": "18:00" }, { "time": "19:00" }, { "time": "20:00" }] }
+      ],
+      "openGym": { "from": "11:00", "to": "16:00" }
+    },
+    {
+      "title": "Saturday",
+      "groups": [
+        { "classes": [{ "time": "08:00", "name": "Community Session" }, { "time": "09:15", "name": "Hyrox Focused Training" }] }
+      ],
+      "openGym": { "from": "11:00", "to": "18:00" }
+    },
+    {
+      "title": "Sunday",
+      "rest": "Box closed, and that is by design. Recovery is part of the program in CrossFit, so today's only WOD is a solid nap. Rest hard, come back stronger."
+    }
+  ]
+}
