@@ -376,8 +376,10 @@
   </div>
 </div>
 
-<script src="js/wods.js?v=2"></script>
-<script src="js/excuses.js?v=2"></script>
-<script src="js/main.js?v=4"></script>
+<!-- is:inline tells astro to leave these scripts alone. they still live in public/js
+     and share globals with each other, so bundling them would break things for now -->
+<script is:inline src="js/wods.js?v=2"></script>
+<script is:inline src="js/excuses.js?v=2"></script>
+<script is:inline src="js/main.js?v=4"></script>
 </body>
 </html>
