@@ -13,10 +13,13 @@
   const themeIcon = byId('themeIcon');
   const themeLabel = byId('themeLabel');
 
-  // the old version saved a theme for everyone on their first visit, even if they never
-  // touched the button, so this uses a new name to start everyone fresh on light
+  // where a tapped choice is remembered. the old version saved a theme for everyone on
+  // their first visit, even if they never touched the button, so this uses a new name to
+  // start everyone fresh on light. BaseLayout.astro reads the same name.
   const KEY = 'cfhc-theme';
-  let dark = localStorage.getItem(KEY) === 'dark';
+  // the little script at the top of BaseLayout has already put a saved dark choice on
+  // the page, so just read what's there
+  let dark = html.dataset.theme === 'dark';
 
   // the button always offers the other theme, so in dark mode it says "light"
   function applyTheme(isDark: boolean) {

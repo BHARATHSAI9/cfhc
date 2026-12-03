@@ -30,6 +30,14 @@ const shareImage = new URL('/og-image.png', Astro.site);
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  {/* if the visitor picked dark mode before, switch to it right now, before anything is
+      drawn, so there's no flash of light first. it sits up here, inline, because the
+      normal scripts only run once the whole page has loaded. the 'cfhc-theme' name
+      has to match the one in ThemeToggle.astro. the try is for browsers that block storage. */}
+  <script is:inline>
+    try { if (localStorage.getItem('cfhc-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}
+  </script>
   <title>{title}</title>
   <meta name="description" content={description}/>
   <meta name="theme-color" content="#E87722"/>
