@@ -1,82 +1,52 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="dark">
-<head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>CrossFit HITEC City</title>
-  <meta name="description" content="CrossFit HITEC City is a CrossFit gym in Madhapur, Hyderabad and an official CrossFit affiliate. Coached group classes, personal training, open gym and Hyrox training. Your first class is free."/>
-  <meta name="theme-color" content="#E87722"/>
-  <meta name="robots" content="index, follow"/>
-  <link rel="canonical" href="https://crossfithiteccity.com/"/>
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
 
-  <!-- open graph, this is what shows up when the link is shared on whatsapp, instagram, facebook etc -->
-  <meta property="og:type" content="website"/>
-  <meta property="og:site_name" content="CrossFit HITEC City"/>
-  <meta property="og:title" content="CrossFit HITEC City"/>
-  <meta property="og:description" content="Official CrossFit affiliate in HITEC City, Hyderabad. Coached classes, personal training, open gym and Hyrox. Your first class is on us."/>
-  <meta property="og:url" content="https://crossfithiteccity.com/"/>
-  <meta property="og:image" content="https://crossfithiteccity.com/og-image.png"/>
-  <meta property="og:image:width" content="1200"/>
-  <meta property="og:image:height" content="630"/>
-  <meta property="og:image:alt" content="CrossFit HITEC City logo with the tagline fitness for everyone, excuses for no one."/>
-
-  <!-- twitter uses its own tags for the same thing -->
-  <meta name="twitter:card" content="summary_large_image"/>
-  <meta name="twitter:title" content="CrossFit HITEC City"/>
-  <meta name="twitter:description" content="Official CrossFit affiliate in HITEC City, Hyderabad. Your first class is on us."/>
-  <meta name="twitter:image" content="https://crossfithiteccity.com/og-image.png"/>
-
-  <!-- favicons, the little icon in the browser tab -->
-  <link rel="icon" href="favicon.ico" sizes="any"/>
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"/>
-  <link rel="apple-touch-icon" href="apple-touch-icon.png"/>
-
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;1,700&family=Barlow:wght@400;500&display=swap" rel="stylesheet"/>
-  <!-- the ?v= number busts browser caches, bump it whenever css or js changes -->
-  <link rel="stylesheet" href="css/styles.css?v=6"/>
-
-  <!-- structured data so search engines understand this is a crossfit gym in hyderabad, with the address, phone and hours -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "HealthClub",
-    "name": "CrossFit HITEC City",
-    "description": "CrossFit HITEC City is a CrossFit gym in Madhapur, Hyderabad and an official CrossFit affiliate. Coached group classes, personal training, open gym and Hyrox training.",
-    "url": "https://crossfithiteccity.com/",
-    "logo": "https://crossfithiteccity.com/logos/logo.png",
-    "image": "https://crossfithiteccity.com/og-image.png",
-    "telephone": "+919811176700",
-    "sameAs": [
-      "https://instagram.com/crossfithiteccity"
-    ],
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "First Floor East Wing Block A, International Tech Park Hyderabad, Survey No. 64/2, Plot 17, Madhapur",
-      "addressLocality": "Hyderabad",
-      "addressRegion": "Telangana",
-      "postalCode": "500081",
-      "addressCountry": "IN"
+// structured data so search engines understand this is a crossfit gym in hyderabad,
+// with the address, phone and hours. it ends up as json in the page head.
+const gymInfo = {
+  '@context': 'https://schema.org',
+  '@type': 'HealthClub',
+  name: 'CrossFit HITEC City',
+  description: 'CrossFit HITEC City is a CrossFit gym in Madhapur, Hyderabad and an official CrossFit affiliate. Coached group classes, personal training, open gym and Hyrox training.',
+  url: 'https://crossfithiteccity.com/',
+  logo: 'https://crossfithiteccity.com/logos/logo.png',
+  image: 'https://crossfithiteccity.com/og-image.png',
+  telephone: '+919811176700',
+  sameAs: ['https://instagram.com/crossfithiteccity'],
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'First Floor East Wing Block A, International Tech Park Hyderabad, Survey No. 64/2, Plot 17, Madhapur',
+    addressLocality: 'Hyderabad',
+    addressRegion: 'Telangana',
+    postalCode: '500081',
+    addressCountry: 'IN',
+  },
+  hasMap: 'https://share.google/ez5UWl0daaJvxQwB5',
+  areaServed: 'Hyderabad',
+  openingHoursSpecification: [
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+      opens: '06:00',
+      closes: '21:00',
     },
-    "hasMap": "https://share.google/ez5UWl0daaJvxQwB5",
-    "areaServed": "Hyderabad",
-    "openingHoursSpecification": [
-      {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-        "opens": "06:00",
-        "closes": "21:00"
-      },
-      {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": ["Saturday"],
-        "opens": "08:00",
-        "closes": "18:00"
-      }
-    ]
-  }
-  </script>
-</head>
-<body>
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Saturday'],
+      opens: '08:00',
+      closes: '18:00',
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="CrossFit HITEC City"
+  description="CrossFit HITEC City is a CrossFit gym in Madhapur, Hyderabad and an official CrossFit affiliate. Coached group classes, personal training, open gym and Hyrox training. Your first class is free."
+  shareDescription="Official CrossFit affiliate in HITEC City, Hyderabad. Coached classes, personal training, open gym and Hyrox. Your first class is on us."
+>
+<script slot="head" type="application/ld+json" set:html={JSON.stringify(gymInfo)}/>
+
 <canvas id="confetti"></canvas>
 <div id="drops"></div>
 
@@ -376,10 +346,9 @@
   </div>
 </div>
 
-<!-- is:inline tells astro to leave these scripts alone. they still live in public/js
-     and share globals with each other, so bundling them would break things for now -->
+{/* is:inline tells astro to leave these scripts alone. they still live in public/js
+    and share globals with each other, so bundling them would break things for now */}
 <script is:inline src="js/wods.js?v=2"></script>
 <script is:inline src="js/excuses.js?v=2"></script>
 <script is:inline src="js/main.js?v=4"></script>
-</body>
-</html>
+</BaseLayout>

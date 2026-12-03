@@ -1,0 +1,64 @@
+---
+// the shared shell for every page: the html and body tags, plus the head bits
+// every page needs (meta tags, social share preview, favicons, fonts, styles).
+// a page can add its own extra head tags through the "head" slot.
+
+interface Props {
+  // the browser tab title
+  title: string;
+  // the short summary search engines show under the link
+  description: string;
+  // the summary shown when the link is shared on whatsapp, instagram etc.
+  // falls back to the normal description if a page doesn't set one
+  shareDescription?: string;
+  // set to "noindex" for pages search engines should skip, like the 404
+  robots?: string;
+}
+
+const { title, description, shareDescription = description, robots = 'index, follow' } = Astro.props;
+
+// the full url of this page on the real domain, e.g. https://crossfithiteccity.com/
+const pageUrl = new URL(Astro.url.pathname, Astro.site);
+const shareImage = new URL('/og-image.png', Astro.site);
+---
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{title}</title>
+  <meta name="description" content={description}/>
+  <meta name="theme-color" content="#E87722"/>
+  <meta name="robots" content={robots}/>
+  <link rel="canonical" href={pageUrl}/>
+
+  {/* open graph, this is what shows up when the link is shared on whatsapp, instagram, facebook etc */}
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="CrossFit HITEC City"/>
+  <meta property="og:title" content={title}/>
+  <meta property="og:description" content={shareDescription}/>
+  <meta property="og:url" content={pageUrl}/>
+  <meta property="og:image" content={shareImage}/>
+  <meta property="og:image:width" content="1200"/>
+  <meta property="og:image:height" content="630"/>
+  <meta property="og:image:alt" content="CrossFit HITEC City logo with the tagline fitness for everyone, excuses for no one."/>
+
+  {/* twitter / x only needs the card type, it reads the title, text and image from the og tags above */}
+  <meta name="twitter:card" content="summary_large_image"/>
+
+  {/* favicons, the little icon in the browser tab */}
+  <link rel="icon" href="/favicon.ico" sizes="any"/>
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"/>
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;1,700&family=Barlow:wght@400;500&display=swap" rel="stylesheet"/>
+  {/* the ?v= number busts browser caches, bump it whenever css changes. goes away in step 5 */}
+  <link rel="stylesheet" href="/css/styles.css?v=6"/>
+
+  <slot name="head"/>
+</head>
+<body>
+  <slot/>
+</body>
+</html>
