@@ -15,3 +15,16 @@
     <a class="nav-cta js-trial" href="https://instagram.com/crossfithiteccity" target="_blank" rel="noopener">Free Trial</a>
   </div>
 </nav>
+
+<style>
+  /* sits under the ticker and sticks to the top of the screen while you scroll.
+     the floating theme button sits on top of it, so the inner row leaves room on the right */
+  .site-nav{position:sticky;top:0;z-index:250;background:var(--bg2);border-bottom:1px solid var(--border);transition:background .3s,border-color .3s}
+  .nav-inner{display:flex;align-items:center;gap:1.25rem;padding:.7rem 1rem;padding-right:7.5rem;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .nav-inner::-webkit-scrollbar{display:none}
+  .nav-logo{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;line-height:1;color:var(--orange);text-decoration:none;letter-spacing:.06em}
+  .nav-link{font-family:'Barlow Condensed',sans-serif;font-size:.8rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--text2);text-decoration:none;transition:color .2s}
+  .nav-link:hover{color:var(--orange)}
+  .nav-cta{margin-left:auto;background:var(--orange);color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:.45rem 1.1rem;text-decoration:none;clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);transition:background .2s}
+  .nav-cta:hover{background:#c45e0e}
+</style>

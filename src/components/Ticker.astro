@@ -7,3 +7,11 @@
     {/* empty on purpose, main.js fills it with the messages and repeats them so the loop looks seamless */}
   </div>
 </div>
+
+<style>
+  .ticker-wrap{background:var(--ticker-bg);overflow:hidden;width:100%;padding:.55rem 0;position:relative;z-index:10}
+  .ticker{display:flex;width:max-content;animation:ticker-scroll 45s linear infinite}
+  .ticker :global(.ticker-item){font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--ticker-text);padding:0 2.5rem;white-space:nowrap}
+  .ticker :global(.ticker-sep){color:rgba(255,255,255,0.4);padding:0 .5rem}
+  @keyframes ticker-scroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+</style>

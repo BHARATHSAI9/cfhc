@@ -29,3 +29,44 @@
     </div>
   </div>
 </div>
+
+<style>
+  .hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5rem 1.5rem 4rem;text-align:center;position:relative;overflow:hidden}
+
+  /* diagonal slash bg */
+  .hero::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(60deg,var(--slash-color) 0px,var(--slash-color) 1px,transparent 1px,transparent 60px);pointer-events:none;z-index:0}
+  /* orange glow blob */
+  .hero::after{content:'';position:absolute;top:-10%;left:50%;transform:translateX(-50%);width:760px;height:520px;background:radial-gradient(ellipse,var(--orange-glow) 0%,transparent 60%);pointer-events:none;z-index:0}
+
+  /* orange side-slash accent */
+  .hero-slash-left{position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--orange);z-index:1}
+  .hero-slash-right{position:absolute;right:0;top:0;bottom:0;width:5px;background:var(--orange);z-index:1}
+
+  .hero-inner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center}
+
+  .logo-wrap{width:min(420px,85vw);margin-bottom:2rem;background:var(--logo-wrap-bg);border-radius:var(--logo-wrap-r);padding:.5rem;transition:background .3s,border-radius .3s}
+  .logo-wrap{border:1px solid var(--logo-wrap-border);box-shadow:none;display:inline-block}
+  .logo-wrap img{width:100%;height:auto;display:block;filter:none;transition:transform .25s}
+  /* removed shadows; keep subtle hover lift if desired */
+  .logo-wrap:hover img{transform:translateY(-3px);filter:none}
+
+  .hero-tagline{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.2rem,7vw,4.5rem);letter-spacing:.04em;color:var(--text);margin-bottom:.4rem;line-height:1}
+  .hero-tagline .hi{color:var(--orange)}
+  .hero-tagline .strike{text-decoration:line-through;opacity:.35}
+
+  .hero-sub{font-family:'Barlow Condensed',sans-serif;font-size:clamp(.8rem,2vw,1rem);letter-spacing:.2em;text-transform:uppercase;color:var(--text3);margin-bottom:2.5rem}
+
+  /* the stats bar */
+  .stats-bar{display:flex;gap:0;flex-wrap:wrap;justify-content:center;margin-bottom:3rem;border:1px solid var(--border2);border-radius:4px;overflow:hidden}
+  .stat-item{display:flex;flex-direction:column;align-items:center;gap:.2rem;padding:.9rem 1.75rem;border-right:1px solid var(--border2);background:var(--bg2);transition:background .3s}
+  .stat-item:last-child{border-right:none}
+  .stat-item:hover{background:var(--bg3)}
+  .stat-num{font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--orange);line-height:1}
+  /* infinity drawn as svg so it looks identical on every device instead of falling back to a system font */
+  .stat-infinity{display:block;width:2.6rem;height:1.5rem;color:var(--orange)}
+  .stat-label{font-family:'Barlow Condensed',sans-serif;font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;color:var(--text3)}
+  @media(max-width:480px){.stats-bar{border:none;gap:.5rem}.stat-item{border:1px solid var(--border2);border-radius:4px;padding:.75rem 1.25rem}.stat-item:last-child{border-right:1px solid var(--border2)}}
+
+  /* the two buttons */
+  .cta-group{display:flex;gap:.75rem;flex-wrap:wrap;justify-content:center}
+</style>

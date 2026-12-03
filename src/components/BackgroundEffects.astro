@@ -5,3 +5,10 @@
 
 <canvas id="confetti"></canvas>
 <div id="drops"></div>
+
+<style>
+  #drops{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  #drops :global(.drop){position:absolute;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--orange);opacity:0;animation:sweat var(--dur) ease-in var(--del) infinite}
+  @keyframes sweat{0%{opacity:0;transform:translateY(0)}10%{opacity:.07}100%{opacity:0;transform:translateY(110vh)}}
+  canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:400}
+</style>
