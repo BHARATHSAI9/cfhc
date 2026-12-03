@@ -6,6 +6,9 @@ import Hero from '../components/Hero.astro';
 import Offer from '../components/Offer.astro';
 import Team from '../components/Team.astro';
 import Schedule from '../components/Schedule.astro';
+import Wod from '../components/Wod.astro';
+import Excuses from '../components/Excuses.astro';
+import Community from '../components/Community.astro';
 
 // structured data so search engines understand this is a crossfit gym in hyderabad,
 // with the address, phone and hours. it ends up as json in the page head.
@@ -73,60 +76,13 @@ const gymInfo = {
 <Schedule/>
 <div class="section-divider"></div>
 
-<!-- ══ WOD GENERATOR ══ -->
-<div class="section-wrap reveal" id="wod">
-  <div class="section-label">Interactive</div>
-  <h2 class="section-title">Today's WOD Generator</h2>
-  <p class="section-body">Pick where you're training and roll the dice. Real crossfit benchmarks for the box, no-equipment burners for home. Scale it down or send it RX, it's the same workout either way.</p>
-  <div class="wod-card">
-    <div class="wod-toggle" role="group" aria-label="Where are you training">
-      <button class="wod-btn mode-btn hot" data-mode="gym">🏋️ At the Box</button>
-      <button class="wod-btn mode-btn" data-mode="home">🏠 At Home</button>
-    </div>
-    <div class="wod-display" id="wodDisplay">Pick a spot and hit generate to find out what suffering awaits you today.</div>
-    <div class="wod-meta" id="wodMeta"></div>
-    <div class="wod-actions">
-      <button class="wod-btn hot" id="genBtn">🎲 Generate WOD</button>
-      <div class="wod-level" id="wodLevel" style="display:none" role="group" aria-label="Difficulty">
-        <button class="wod-btn level-btn" data-level="scaled">📉 Scaled</button>
-        <button class="wod-btn level-btn hot" data-level="rx">💀 RX</button>
-      </div>
-    </div>
-  </div>
-  <p style="font-size:.78rem;color:var(--text3);font-family:'Barlow Condensed',sans-serif;letter-spacing:.05em;text-align:center">⚠️ Side effects: lying on the floor, questioning your choices, and coming back tomorrow.</p>
-</div>
-
+<Wod/>
 <div class="section-divider"></div>
 
-<!-- ══ EXCUSE BUSTER ══ -->
-<div class="section-wrap reveal" id="excuses">
-  <div class="section-label">The Classic</div>
-  <h2 class="section-title">Excuse Buster 3000</h2>
-  <p class="section-body">We've heard them all. Every. Single. One. Hit the button and watch your excuse crumble in real time.</p>
-  <div class="excuse-card">
-    <div class="excuse-text" id="excuseText">Click below and confess your excuse...</div>
-    <div class="reply-text" id="replyText"></div>
-  </div>
-  <div style="display:flex;justify-content:center">
-    <button class="btn-primary" onclick="bustExcuse()">😬 I have an excuse...</button>
-  </div>
-</div>
-
+<Excuses/>
 <div class="section-divider"></div>
 
-<!-- ══ COMMUNITY ══ -->
-<div class="section-wrap reveal">
-  <div class="section-label">Why CFHC</div>
-  <h2 class="section-title">More Than a Gym</h2>
-  <p class="section-body">We're an official CrossFit affiliate in the heart of HITEC City. Whether you're a first-timer or a seasoned athlete, you'll find your place here.</p>
-  <div class="community-grid">
-    <div class="community-card"><div class="emoji">💪</div><h4>All Levels</h4><p>Beginner to beast mode, every WOD is scaled to where you're at.</p></div>
-    <div class="community-card"><div class="emoji">🗓️</div><h4>Strong Saturdays</h4><p>Our legendary team WODs. You'll hate it. You'll love it. You'll be back.</p></div>
-    <div class="community-card"><div class="emoji">📍</div><h4>Prime Location</h4><p>Right inside ITPH CapitaLand. No excuse if you work in HITEC City.</p></div>
-    <div class="community-card"><div class="emoji">✅</div><h4>Official Affiliate</h4><p>Certified CrossFit programming. Real coaches. Real results.</p></div>
-  </div>
-</div>
-
+<Community/>
 <div class="section-divider"></div>
 
 <!-- ══ CONTACT ══ -->
