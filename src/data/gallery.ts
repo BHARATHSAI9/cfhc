@@ -30,6 +30,9 @@ const photo = z
       .string()
       .regex(focusPoint, 'write the focus like "50% 40%" (across, then down)')
       .default('50% 50%'),
+    // only for the photo wall: "big" takes 2 x 2 tiles, "wide" takes 2 tiles across.
+    // leave it out for a normal single tile
+    size: z.enum(['big', 'wide']).optional(),
   })
   // swap the file name for the real image, so the page can resize it
   .transform(({ photo, ...rest }) => ({ ...rest, file: photo, image: images.get(photo)! }));

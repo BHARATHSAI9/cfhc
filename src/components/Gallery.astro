@@ -1,0 +1,190 @@
+---
+// the photo wall: the photos marked "gallery" in src/data/gallery.json, in that order.
+// tap one and it opens big in a full-screen viewer that you can move through with the
+// arrows, the arrow keys or a swipe. each tile is a normal link to the big photo, so
+// without javascript it just opens the photo on its own.
+import { Image, getImage } from 'astro:assets';
+import { galleryPhotos } from '../data/gallery';
+
+// the big version for the viewer, at a few sizes so phones don't download a huge file
+// how big each tile's photo shows. a square tile cut from a landscape photo shows the
+// photo 1.5 times wider than the tile, so those ask for wider files to stay sharp
+const tileSizes = {
+  normal: { widths: [400, 800], sizes: '(max-width: 760px) 75vw, 390px' },
+  big: { widths: [800, 1600], sizes: '(max-width: 760px) 150vw, 780px' },
+  wide: { widths: [520, 1040], sizes: '(max-width: 760px) 100vw, 520px' },
+};
+
+const photos = await Promise.all(
+  galleryPhotos.map(async (photo) => ({
+    ...photo,
+    full: await getImage({ src: photo.image, widths: [960, 1600, 2400], quality: 80 }),
+  })),
+);
+---
+
+<div class="section-wrap" id="gallery">
+  <h2 class="section-title">Life at the Box</h2>
+  <p class="section-body">Sweat, chalk and a lot of high fives, all from Open day at the box. Tap a photo to see it big.</p>
+
+  {/* the wall is a grid of square tiles. "big" photos take 2 x 2 and "wide" ones 2 across,
+      and dense packing fills any gaps */}
+  <div class="wall-wrap">
+    <div class="wall">
+      {photos.map((photo) => (
+        <a
+          class:list={['tile', photo.size && `tile-${photo.size}`]}
+          href={photo.full.src}
+          data-srcset={photo.full.srcSet.attribute}
+        >
+          <Image
+            class="tile-img"
+            src={photo.image}
+            alt={photo.alt}
+            widths={tileSizes[photo.size ?? 'normal'].widths}
+            sizes={tileSizes[photo.size ?? 'normal'].sizes}
+            quality={72}
+            loading="lazy"
+            style={`object-position:${photo.focus}`}
+          />
+        </a>
+      ))}
+    </div>
+  </div>
+  <p class="gallery-credit">Photos by Ashu's Photography</p>
+</div>
+
+{/* the full-screen viewer. it's a <dialog> like the trial popup, so focus stays inside
+    it, escape closes it, and focus goes back to the photo you opened */}
+<dialog class="viewer" id="viewer" aria-label="Photo viewer">
+  <button class="viewer-btn viewer-close" type="button" aria-label="Close">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <p class="viewer-count" id="viewerCount"></p>
+  <img class="viewer-img" id="viewerImg" alt="" sizes="100vw" decoding="async"/>
+  <button class="viewer-btn viewer-prev" type="button" aria-label="Previous photo">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+  </button>
+  <button class="viewer-btn viewer-next" type="button" aria-label="Next photo">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+  </button>
+</dialog>
+
+<script>
+  import { byId } from '../scripts/dom';
+
+  const viewer = byId<HTMLDialogElement>('viewer');
+  const img = byId<HTMLImageElement>('viewerImg');
+  const count = byId('viewerCount');
+  const tiles = [...document.querySelectorAll<HTMLAnchorElement>('#gallery .tile')];
+  let current = 0;
+
+  // start fetching a photo before it's needed, so the next swipe is instant
+  function preload(i: number) {
+    const next = new Image();
+    next.sizes = '100vw';
+    next.srcset = tiles[i].dataset.srcset ?? '';
+  }
+
+  // shows photo i, wrapping round at either end
+  function show(i: number) {
+    current = (i + tiles.length) % tiles.length;
+    const tile = tiles[current];
+    img.srcset = tile.dataset.srcset ?? '';
+    img.src = tile.href;
+    img.alt = tile.querySelector('img')?.alt ?? '';
+    count.textContent = `${current + 1} / ${tiles.length}`;
+    preload((current + 1) % tiles.length);
+    preload((current - 1 + tiles.length) % tiles.length);
+  }
+
+  tiles.forEach((tile, i) =>
+    tile.addEventListener('click', (e) => {
+      e.preventDefault();
+      show(i);
+      viewer.showModal();
+    }),
+  );
+
+  viewer.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') show(current + 1);
+    if (e.key === 'ArrowLeft') show(current - 1);
+  });
+
+  // swipe on phones: a sideways drag of more than 40px moves to the next or previous photo
+  let startX: number | null = null;
+  let swiped = false;
+  viewer.addEventListener('pointerdown', (e) => {
+    swiped = false;
+    startX = e.pointerType === 'mouse' ? null : e.clientX;
+  });
+  viewer.addEventListener('pointerup', (e) => {
+    if (startX === null) return;
+    const moved = e.clientX - startX;
+    startX = null;
+    if (Math.abs(moved) > 40) {
+      swiped = true;
+      show(current + (moved < 0 ? 1 : -1));
+    }
+  });
+
+  // the buttons, and a tap on the dark area around the photo closes it
+  viewer.addEventListener('click', (e) => {
+    if (swiped) return;
+    const target = e.target as HTMLElement;
+    if (target === viewer || target.closest('.viewer-close')) viewer.close();
+    else if (target.closest('.viewer-prev')) show(current - 1);
+    else if (target.closest('.viewer-next')) show(current + 1);
+  });
+</script>
+
+<style>
+  /* the wall measures its own width (cqw), so the rows come out exactly square */
+  .wall-wrap{container-type:inline-size;margin-top:2rem}
+  .wall{--gap:.6rem;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:calc((100cqw - 3 * var(--gap)) / 4);grid-auto-flow:dense;gap:var(--gap)}
+  .tile{position:relative;display:block;overflow:hidden;border-radius:4px;background:var(--bg3)}
+  .tile-big{grid-column:span 2;grid-row:span 2}
+  .tile-wide{grid-column:span 2}
+  /* height:100% stops the img's height attribute from overriding the tile */
+  .tile-img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+  .tile:hover .tile-img{transform:scale(1.04)}
+  .tile:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+  .gallery-credit{font-family:var(--font-condensed);font-size:.9rem;letter-spacing:.04em;color:var(--text2);margin-top:1rem}
+
+  /* phones: two across. big and wide photos take the full width */
+  @media (max-width:760px){
+    .wall{--gap:.45rem;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:calc((100cqw - var(--gap)) / 2)}
+  }
+
+  /* the viewer covers the whole screen in near black, in both themes, so the photo stands out */
+  .viewer{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:none;padding:4rem 5rem;background:rgba(8,8,8,.95);color:#fff;touch-action:pan-y pinch-zoom}
+  .viewer:not([open]){display:none}
+  .viewer[open]{display:flex;align-items:center;justify-content:center;animation:viewer-in .2s ease-out}
+  .viewer::backdrop{background:transparent}
+  @keyframes viewer-in{from{opacity:0}}
+  .viewer-img{width:100%;height:100%;object-fit:contain;display:block;user-select:none;-webkit-user-drag:none}
+  .viewer-count{position:absolute;top:1.35rem;left:1.25rem;font-family:var(--font-condensed);font-weight:600;letter-spacing:.12em;color:rgba(255,255,255,.75)}
+  .viewer-btn{position:absolute;width:3rem;height:3rem;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.5);color:#fff;cursor:pointer;display:grid;place-items:center;transition:border-color .2s,color .2s}
+  .viewer-btn svg{width:1.35rem;height:1.35rem;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .viewer-btn:hover{border-color:var(--orange);color:var(--orange)}
+  .viewer-btn:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+  .viewer-close{top:.75rem;right:.75rem}
+  .viewer-prev{left:1rem;top:50%;translate:0 -50%}
+  .viewer-next{right:1rem;top:50%;translate:0 -50%}
+  /* the page behind doesn't scroll while the viewer is open */
+  :global(html:has(#viewer[open])){overflow:hidden}
+
+  /* phones: the photo uses the full width, the arrows sit together under it */
+  @media (max-width:760px){
+    .viewer{padding:4rem 0 5rem}
+    .viewer-prev,.viewer-next{top:auto;bottom:1rem;translate:none}
+    .viewer-prev{left:calc(50% - 3.75rem)}
+    .viewer-next{right:calc(50% - 3.75rem)}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .tile-img{transition:none}
+    .tile:hover .tile-img{transform:none}
+    .viewer[open]{animation:none}
+  }
+</style>
