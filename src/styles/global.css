@@ -1,0 +1,76 @@
+/* styles shared by the whole site: the colour and font variables for both themes,
+   base page styles, buttons, section headings, the card styles more than one
+   section uses, and the scroll reveal. section specific styles live in each
+   component's own <style> block. */
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{--orange:#E87722;--orange-dim:rgba(232,119,34,0.18);--orange-glow:rgba(232,119,34,0.10)}
+
+[data-theme="dark"]{
+  --bg:#070707;--bg2:#111;--bg3:#181818;
+  --border:#222;--border2:#333;
+  --text:#F2F2F2;--text2:#888;--text3:#444;
+  /* subtle pale panel behind logo so it reads on dark backgrounds */
+  --logo-wrap-bg:linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.035));
+  --logo-wrap-border:rgba(255,255,255,0.09);
+  --logo-wrap-r:6px;
+  --card-hover-bg:rgba(232,119,34,0.07);
+  --ticker-bg:#E87722;--ticker-text:#fff;
+  --slash-color:rgba(232,119,34,0.06);
+  --orange-glow:rgba(232,119,34,0.18);
+}
+[data-theme="light"]{
+  --bg:#EEE8DF;--bg2:#fff;--bg3:#f5f0ea;
+  --border:#DDD5C8;--border2:#C8BEB2;
+  --text:#151515;--text2:#666;--text3:#AAA;
+  --logo-wrap-bg:transparent;--logo-wrap-r:14px;
+  --card-hover-bg:rgba(232,119,34,0.06);
+  --ticker-bg:#E87722;--ticker-text:#fff;
+  --slash-color:rgba(232,119,34,0.08);
+}
+
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;min-height:100vh;overflow-x:hidden;transition:background .3s,color .3s}
+
+/* ── BUTTONS ── */
+.btn-primary{background:var(--orange);color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:.8rem 2rem;border-radius:3px;text-decoration:none;border:none;cursor:pointer;transition:background .2s,transform .15s;display:inline-flex;align-items:center;gap:.5rem;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%)}
+.btn-primary:hover{background:#c45e0e;transform:translateY(-2px)}
+.btn-secondary{background:transparent;color:var(--text);border:1px solid var(--border2);font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:.8rem 2rem;border-radius:3px;text-decoration:none;cursor:pointer;transition:border-color .2s,color .2s,transform .15s;display:inline-flex;align-items:center;gap:.5rem}
+.btn-secondary:hover{border-color:var(--orange);color:var(--orange);transform:translateY(-2px)}
+
+/* ── SECTION ── */
+/* scroll-margin keeps anchored sections from hiding under the fixed nav */
+.section-wrap{padding:4rem 1.5rem;max-width:1060px;margin:0 auto;scroll-margin-top:56px}
+.section-label{font-family:'Barlow Condensed',sans-serif;font-size:clamp(.85rem,2.2vw,.95rem);font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--orange);margin-bottom:.5rem}
+/* weight 400 because the titles are real h2s now and bebas has no bold, so the browser would fake one */
+.section-title{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(2rem,6vw,3rem);letter-spacing:.03em;line-height:1;margin-bottom:1.25rem}
+/* cap the intro paragraphs so lines stay readable even though the section is now wider */
+.section-body{color:var(--text2);font-size:.95rem;line-height:1.7;margin-bottom:1.5rem;max-width:680px}
+.section-divider{width:100%;height:1px;background:var(--border);margin:0}
+
+/* ── FEATURE CARDS, used by the offer and community sections ── */
+.community-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:1rem;margin-bottom:1.5rem}
+.community-card{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:1.25rem;transition:border-color .2s,background .2s,transform .2s}
+.community-card:hover{border-color:var(--orange);background:var(--card-hover-bg);transform:translateY(-3px)}
+.community-card .emoji{font-size:1.6rem;margin-bottom:.6rem}
+.community-card h4{font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:700;letter-spacing:.05em;color:var(--text);margin-bottom:.3rem}
+.community-card p{font-size:.82rem;color:var(--text2);line-height:1.5}
+
+/* ── CONTACT CARDS, used by the contact and careers sections ── */
+.contact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+@media(max-width:480px){.contact-grid{grid-template-columns:1fr}}
+.contact-card{background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:1.1rem;text-decoration:none;display:flex;flex-direction:column;gap:.3rem;transition:border-color .2s,background .2s,transform .2s}
+.contact-card:hover{border-color:var(--orange);background:var(--card-hover-bg);transform:translateY(-2px)}
+.cc-label{font-family:'Barlow Condensed',sans-serif;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--text3)}
+.cc-value{font-family:'Barlow Condensed',sans-serif;font-size:.95rem;font-weight:600;color:var(--text);line-height:1.35;transition:color .3s}
+.contact-card.ig:hover{border-color:#E1306C;background:rgba(225,48,108,.05)}
+.contact-card.ig .cc-value{color:#E1306C}
+.contact-card.full{grid-column:span 2}
+@media(max-width:480px){.contact-card.full{grid-column:span 1}}
+.contact-card.full .cc-value{font-size:.82rem}
+.ig-icon{width:18px;height:18px;margin-bottom:.2rem}
+
+/* ── REVEAL ── */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .65s ease,transform .65s ease}
+.reveal.visible{opacity:1;transform:none}
