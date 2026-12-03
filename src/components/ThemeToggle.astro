@@ -3,15 +3,19 @@
 // until someone taps this, and then it remembers their choice for next time
 ---
 
-<button class="theme-btn" id="themeBtn"><span id="themeIcon">🌙</span><span id="themeLabel">Dark</span></button>
+{/* both versions of the text are here, and the css shows the one that matches the page,
+    so it's right from the very first moment, even before any script runs. it always
+    offers the other theme, so a light page shows "dark". */}
+<button class="theme-btn" id="themeBtn" type="button" aria-label="Switch to dark mode">
+  <span class="when-light"><span>🌙</span><span>Dark</span></span>
+  <span class="when-dark"><span>☀️</span><span>Light</span></span>
+</button>
 
 <script>
   import { byId } from '../scripts/dom';
 
   const html = document.documentElement;
   const themeBtn = byId('themeBtn');
-  const themeIcon = byId('themeIcon');
-  const themeLabel = byId('themeLabel');
 
   // where a tapped choice is remembered. the old version saved a theme for everyone on
   // their first visit, even if they never touched the button, so this uses a new name to
@@ -21,11 +25,10 @@
   // the page, so just read what's there
   let dark = html.dataset.theme === 'dark';
 
-  // the button always offers the other theme, so in dark mode it says "light"
+  // the css swaps the button text, this just keeps the spoken label in step
   function applyTheme(isDark: boolean) {
     html.setAttribute('data-theme', isDark ? 'dark' : 'light');
-    themeIcon.textContent = isDark ? '☀️' : '🌙';
-    themeLabel.textContent = isDark ? 'Light' : 'Dark';
+    themeBtn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
   }
 
   applyTheme(dark);
@@ -40,4 +43,9 @@
 <style>
   .theme-btn{position:fixed;top:1rem;right:1rem;z-index:300;background:var(--bg2);border:1px solid var(--border2);border-radius:50px;padding:.35rem .9rem;cursor:pointer;display:flex;align-items:center;gap:.4rem;font-family:var(--font-condensed);font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text2);transition:border-color .2s,color .2s,background .3s}
   .theme-btn:hover{border-color:var(--orange);color:var(--orange)}
+  /* display:contents lets the icon and word sit in the button's own row, like before */
+  .when-light{display:contents}
+  .when-dark{display:none}
+  :global([data-theme="dark"]) .when-light{display:none}
+  :global([data-theme="dark"]) .when-dark{display:contents}
 </style>
