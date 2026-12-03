@@ -76,3 +76,10 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 /* ── REVEAL ── */
 .reveal{opacity:0;transform:translateY(28px);transition:opacity .65s ease,transform .65s ease}
 .reveal.visible{opacity:1;transform:none}
+
+/* for people who've asked their phone or laptop for less motion: sections still fade in
+   but don't slide, and menu links jump straight to the section instead of gliding */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .reveal{transform:none;transition:opacity .65s ease}
+}

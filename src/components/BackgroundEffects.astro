@@ -26,4 +26,6 @@
   #drops :global(.drop){position:absolute;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--orange);opacity:0;animation:sweat var(--dur) ease-in var(--del) infinite}
   @keyframes sweat{0%{opacity:0;transform:translateY(0)}10%{opacity:.07}100%{opacity:0;transform:translateY(110vh)}}
   canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:400}
+  /* less motion asked for: no falling drops (the confetti skips itself in confetti.ts) */
+  @media (prefers-reduced-motion:reduce){#drops{display:none}}
 </style>

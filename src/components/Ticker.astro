@@ -27,4 +27,6 @@ const strip = [...messages, ...messages, ...messages, ...messages];
   .ticker-item{font-family:var(--font-condensed);font-size:1rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--ticker-text);padding:0 2.5rem;white-space:nowrap}
   .ticker-sep{color:rgba(255,255,255,0.4);padding:0 .5rem}
   @keyframes ticker-scroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+  /* less motion asked for: the ticker holds still and shows the first messages */
+  @media (prefers-reduced-motion:reduce){.ticker{animation:none}}
 </style>

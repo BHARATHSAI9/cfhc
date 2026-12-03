@@ -24,7 +24,12 @@ function resizeCanvas() {
 resizeCanvas();
 window.addEventListener('resize', resizeCanvas);
 
+// true when someone has asked their phone or laptop for less motion
+const lessMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
 export function fireConfetti() {
+  // no confetti for them, the button still does its normal job
+  if (lessMotion.matches) return;
   const colors = ['#E87722', '#fff', '#FF2E2E', '#FFD700', '#FF6B35'];
   for (let i = 0; i < 140; i++) {
     pieces.push({
