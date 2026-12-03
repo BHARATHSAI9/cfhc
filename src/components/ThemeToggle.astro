@@ -1,9 +1,35 @@
 ---
-// the floating light / dark switch in the top right corner. main.js flips the
-// icon and label and remembers the choice
+// the floating light / dark switch in the top right corner. it remembers the choice,
+// and on a first visit it follows the phone or laptop's own light / dark setting
 ---
 
 <button class="theme-btn" id="themeBtn"><span id="themeIcon">☀️</span><span id="themeLabel">Light</span></button>
+
+<script>
+  import { byId } from '../scripts/dom';
+
+  const html = document.documentElement;
+  const themeBtn = byId('themeBtn');
+  const themeIcon = byId('themeIcon');
+  const themeLabel = byId('themeLabel');
+
+  const saved = localStorage.getItem('cf-theme');
+  let dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme:dark)').matches;
+
+  // the button always offers the other theme, so in dark mode it says "light"
+  function applyTheme(isDark: boolean) {
+    html.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    themeIcon.textContent = isDark ? '☀️' : '🌙';
+    themeLabel.textContent = isDark ? 'Light' : 'Dark';
+    localStorage.setItem('cf-theme', isDark ? 'dark' : 'light');
+  }
+
+  applyTheme(dark);
+  themeBtn.addEventListener('click', () => {
+    dark = !dark;
+    applyTheme(dark);
+  });
+</script>
 
 <style>
   .theme-btn{position:fixed;top:1rem;right:1rem;z-index:300;background:var(--bg2);border:1px solid var(--border2);border-radius:50px;padding:.35rem .9rem;cursor:pointer;display:flex;align-items:center;gap:.4rem;font-family:'Barlow Condensed',sans-serif;font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text2);transition:border-color .2s,color .2s,background .3s}

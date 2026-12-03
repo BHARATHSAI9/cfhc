@@ -1,5 +1,7 @@
 ---
-// pops up when any free trial button is clicked, lets people pick instagram or whatsapp
+// pops up when any free trial button is clicked, lets people pick instagram or whatsapp.
+// the trial buttons are plain instagram links with a js-trial class, so they still
+// work as links if javascript is off
 ---
 
 <div class="modal-overlay" id="trialModal" hidden>
@@ -11,6 +13,29 @@
     <a class="modal-btn wa" href="https://wa.me/919811176700?text=Hi!%20I%20want%20to%20book%20my%20free%20trial%20class%20at%20CrossFit%20HITEC%20City." target="_blank" rel="noopener">💬 WhatsApp Us</a>
   </div>
 </div>
+
+<script>
+  import { byId } from '../scripts/dom';
+
+  const trialModal = byId('trialModal');
+
+  // open the popup instead of following the instagram link
+  document.querySelectorAll('.js-trial').forEach((el) =>
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      trialModal.hidden = false;
+    }),
+  );
+
+  // close it by clicking the dark area around the card, the x, or pressing escape
+  trialModal.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement;
+    if (target === trialModal || target.closest('.modal-close')) trialModal.hidden = true;
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') trialModal.hidden = true;
+  });
+</script>
 
 <style>
   .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:400;display:flex;align-items:center;justify-content:center;padding:1.5rem}

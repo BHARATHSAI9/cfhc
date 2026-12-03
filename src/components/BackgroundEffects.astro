@@ -1,10 +1,25 @@
 ---
 // the two full screen effect layers. the canvas is where the confetti bursts get
-// drawn, and the drops box holds the faint falling sweat drops. main.js fills both
+// drawn (see src/scripts/confetti.ts), and the drops box holds the faint falling sweat drops
 ---
 
 <canvas id="confetti"></canvas>
 <div id="drops"></div>
+
+<script>
+  import '../scripts/confetti';
+  import { byId } from '../scripts/dom';
+
+  // sprinkle 20 faint sweat drops at random spots, each with its own size, speed and delay
+  const dropsEl = byId('drops');
+  for (let i = 0; i < 20; i++) {
+    const d = document.createElement('div');
+    d.className = 'drop';
+    const h = Math.random() * 10 + 4;
+    d.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * -20}%;height:${h}px;width:${Math.random() * 2 + 1}px;--dur:${Math.random() * 6 + 5}s;--del:${Math.random() * 10}s`;
+    dropsEl.appendChild(d);
+  }
+</script>
 
 <style>
   #drops{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
