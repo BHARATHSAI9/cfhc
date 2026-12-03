@@ -1,7 +1,7 @@
 ---
 // one person's card in the team section: photo, optional tag, name and a short bio.
-// photos are a mixed bag, so they're cropped square and greyed out so the row looks
-// like one set. colour comes back on hover, or on phones (which can't hover) while the
+// photos are a mixed bag, so they're cropped the same way and greyed out so the cards
+// look like one set. on phones the photo becomes a tall strip on the left of the card. colour comes back on hover, or on phones (which can't hover) while the
 // card scrolls through the middle of the screen
 import { Image } from 'astro:assets';
 import type { Person } from '../data/team';
@@ -15,21 +15,21 @@ const { person } = Astro.props;
 
 <div class="coach-card">
   {/* astro makes webp copies at these widths, and the browser picks the smallest one that
-      still looks sharp. the card is never much wider than 340px, so 680px already covers
-      sharp phone and laptop screens without sending a bigger file than we need */}
+      still looks sharp. the photo is never more than about 260px across (on phones the
+      strip is about 200px tall), so 680px already covers sharp screens */}
   <Image
     class="coach-photo"
     src={person.photo}
     alt={person.name}
     width={680}
     widths={[340, 680]}
-    sizes="(max-width: 600px) 100vw, (max-width: 1060px) 50vw, 340px"
+    sizes="(max-width: 600px) 200px, 260px"
     quality={75}
     loading="lazy"
   />
   <div class="coach-info">
     {person.tag && <div class="coach-tag">{person.tag}</div>}
-    <h4 class="coach-name">{person.name}</h4>
+    <h3 class="coach-name">{person.name}</h3>
     <p class="coach-about">{person.about}</p>
   </div>
 </div>
@@ -52,8 +52,17 @@ const { person } = Astro.props;
   .coach-photo{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;object-position:center 28%;display:block;filter:grayscale(1);transition:filter .3s}
   .coach-card:hover .coach-photo,.coach-card.in-view .coach-photo{filter:grayscale(0)}
   .coach-info{padding:1rem 1.1rem 1.25rem}
-  .coach-name{font-family:var(--font-display);font-size:1.4rem;letter-spacing:.03em;color:var(--text);margin-bottom:.35rem}
+  .coach-name{font-family:var(--font-display);font-weight:400;font-size:1.4rem;line-height:1.1;letter-spacing:.03em;color:var(--text);margin-bottom:.35rem}
   .coach-about{font-size:.85rem;color:var(--text2);line-height:1.5}
   /* the small orange tag, like "Founder" */
   .coach-tag{font-family:var(--font-condensed);font-size:.62rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--orange);margin-bottom:.2rem}
+
+  /* phones: photo strip on the left, words on the right, so seven people don't take
+     seven screens of scrolling. the strip is as tall as the words, cropped to fit */
+  @media (max-width:600px){
+    .coach-card{display:grid;grid-template-columns:7rem minmax(0,1fr)}
+    .coach-photo{height:100%;aspect-ratio:auto;min-height:9rem}
+    .coach-info{padding:.9rem 1rem 1rem}
+    .coach-name{font-size:1.3rem}
+  }
 </style>

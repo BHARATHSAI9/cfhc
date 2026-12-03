@@ -6,22 +6,20 @@ import { coaches, support } from '../data/team';
 ---
 
 <div class="section-wrap" id="coaches">
-  <div class="section-label">The Team</div>
   <h2 class="section-title">Meet the Coaches</h2>
   <p class="section-body">The humans who count your reps, fix your form, and cheer the loudest right when you want to quit. Say hi to the crew.</p>
-  <div class="coaches-grid">
-    {coaches.map((person) => <PersonCard person={person}/>)}
-  </div>
-  {/* the support staff, the backbone of the box, centered under the coaches */}
-  <div class="backbone">
-    {support.map((person) => <PersonCard person={person}/>)}
+  {/* the support staff join the same grid after the coaches. their tag, like
+      "backbone of the box", says who they are */}
+  <div class="team-grid">
+    {[...coaches, ...support].map((person) => <PersonCard person={person}/>)}
   </div>
 </div>
 
 <style>
-  /* wider min so we get 3 across on desktop (keeps the 6 coaches as a balanced 3 + 3) */
-  .coaches-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem}
-  .backbone{display:flex;justify-content:center;margin-top:1rem}
-  /* the cards come from PersonCard, so :global lets this section size them */
-  .backbone :global(.coach-card){width:100%;max-width:260px}
+  /* 4 across on a laptop, 3 on a tablet, 2 on a small tablet. phones get one card per
+     row, and PersonCard lays those out sideways */
+  .team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem;margin-top:2rem}
+  @media (max-width:600px){
+    .team-grid{grid-template-columns:1fr;gap:.75rem}
+  }
 </style>

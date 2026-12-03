@@ -11,7 +11,8 @@ to add someone:
 
 a few tips:
 
-- square-ish photos look best, the cards crop them square.
+- square-ish photos look best. the cards crop them square, and on phones into a tall
+  narrow strip, so keep the person in the middle of the frame.
 - faces near the top third work well, the crop keeps a bit more of the top.
 - jpg, png or webp are all fine.
 
