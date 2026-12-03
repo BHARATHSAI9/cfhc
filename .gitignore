@@ -7,3 +7,6 @@ dist/
 
 # installed packages, npm install brings them back
 node_modules/
+
+# wrangler's local scratch files from testing the cloudflare setup
+.wrangler/

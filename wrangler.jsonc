@@ -1,0 +1,15 @@
+// cloudflare settings. the site is plain files, so cloudflare just serves whatever
+// `npm run build` puts in dist. there's no server code here yet (that's phase 2).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // has to match the worker's name in the cloudflare dashboard, or the deploy fails
+  "name": "cfhc",
+  // which version of cloudflare's runtime rules to follow. it only changes when we
+  // bump it, so leave it alone unless there's a reason to.
+  "compatibility_date": "2026-12-03",
+  "assets": {
+    "directory": "./dist",
+    // any address that doesn't exist gets our 404 page, with a real 404 status
+    "not_found_handling": "404-page"
+  }
+}
