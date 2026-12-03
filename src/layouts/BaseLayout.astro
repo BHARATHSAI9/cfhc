@@ -74,19 +74,6 @@ const shareImage = new URL('/og-image.png', Astro.site);
 <body>
   <slot/>
 
-  <script>
-    // fades each .reveal section in the first time it scrolls into view
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          observer.unobserve(entry.target);
-        }
-      }
-    }, { threshold: 0.1 });
-    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
-  </script>
-
   <Analytics/>
 </body>
 </html>

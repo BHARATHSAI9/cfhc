@@ -1,30 +1,24 @@
 /* styles shared by the whole site: the colour and font variables for both themes,
    base page styles, buttons, section headings, the card styles more than one
-   section uses, and the scroll reveal. section specific styles live in each
+   section uses. section specific styles live in each
    component's own <style> block. */
 
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 
-:root{--orange:#E87722;--orange-dim:rgba(232,119,34,0.18);--orange-glow:rgba(232,119,34,0.10)}
+:root{--orange:#E87722}
 
 [data-theme="dark"]{
   --bg:#070707;--bg2:#111;--bg3:#181818;
   --border:#222;--border2:#333;
   --text:#F2F2F2;--text2:#888;--text3:#444;
-  /* subtle pale panel behind logo so it reads on dark backgrounds */
-  --logo-wrap-bg:linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.035));
-  --logo-wrap-border:rgba(255,255,255,0.09);
-  --logo-wrap-r:6px;
   --card-hover-bg:rgba(232,119,34,0.07);
   --ticker-bg:#E87722;--ticker-text:#fff;
   --slash-color:rgba(232,119,34,0.06);
-  --orange-glow:rgba(232,119,34,0.18);
 }
 [data-theme="light"]{
   --bg:#EEE8DF;--bg2:#fff;--bg3:#f5f0ea;
   --border:#DDD5C8;--border2:#C8BEB2;
   --text:#151515;--text2:#666;--text3:#AAA;
-  --logo-wrap-bg:transparent;--logo-wrap-r:14px;
   --card-hover-bg:rgba(232,119,34,0.06);
   --ticker-bg:#E87722;--ticker-text:#fff;
   --slash-color:rgba(232,119,34,0.08);
@@ -73,13 +67,8 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 .contact-card.full .cc-value{font-size:.82rem}
 .ig-icon{width:18px;height:18px;margin-bottom:.2rem}
 
-/* ── REVEAL ── */
-.reveal{opacity:0;transform:translateY(28px);transition:opacity .65s ease,transform .65s ease}
-.reveal.visible{opacity:1;transform:none}
-
-/* for people who've asked their phone or laptop for less motion: sections still fade in
-   but don't slide, and menu links jump straight to the section instead of gliding */
+/* for people who've asked their phone or laptop for less motion: menu links jump
+   straight to the section instead of gliding */
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .reveal{transform:none;transition:opacity .65s ease}
 }
