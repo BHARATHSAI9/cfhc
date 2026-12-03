@@ -1,17 +1,27 @@
 // checks team.json when the site builds. if a person is missing a field, has an
-// empty one, or has a typo in a field name, the build stops and says exactly where.
-// the order in team.json is the order on the page.
+// empty one, has a typo in a field name, or points at a photo that isn't there,
+// the build stops and says exactly where. the order in team.json is the order on the page.
+import type { ImageMetadata } from 'astro';
 import { z } from 'astro/zod';
 import raw from './team.json';
 
-const person = z.strictObject({
-  name: z.string().min(1),
-  // optional small orange label above the name, like "Founder"
-  tag: z.string().min(1).optional(),
-  // where the photo lives inside public/, e.g. /people/coaches/Coach Akshit.jpeg
-  photo: z.string().startsWith('/'),
-  about: z.string().min(1),
-});
+// every photo in src/assets/people, keyed like "coaches/akshit.jpeg"
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/people/**/*.{jpg,jpeg,png,webp}', { eager: true });
+const photos = new Map(Object.entries(files).map(([path, mod]) => [path.replace('../assets/people/', ''), mod.default]));
+
+const person = z
+  .strictObject({
+    name: z.string().min(1),
+    // optional small orange label above the name, like "Founder"
+    tag: z.string().min(1).optional(),
+    // the photo inside src/assets/people, e.g. "coaches/akshit.jpeg"
+    photo: z.string().refine((p) => photos.has(p), {
+      error: (issue) => `no photo at src/assets/people/${issue.input}`,
+    }),
+    about: z.string().min(1),
+  })
+  // swap the photo path for the real image, so the page can resize it
+  .transform(({ photo, ...rest }) => ({ ...rest, photo: photos.get(photo)! }));
 
 const team = z.strictObject({
   coaches: z.array(person).min(1),
@@ -19,7 +29,7 @@ const team = z.strictObject({
   support: z.array(person),
 });
 
-export type Person = z.infer<typeof person>;
+export type Person = z.output<typeof person>;
 
 const result = team.safeParse(raw);
 if (!result.success) {

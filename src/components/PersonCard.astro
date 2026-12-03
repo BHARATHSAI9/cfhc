@@ -2,6 +2,7 @@
 // one person's card in the team section: photo, optional tag, name and a short bio.
 // photos are a mixed bag, so they're cropped square and greyed out so the row looks
 // like one set. colour comes back on hover
+import { Image } from 'astro:assets';
 import type { Person } from '../data/team';
 
 interface Props {
@@ -12,7 +13,19 @@ const { person } = Astro.props;
 ---
 
 <div class="coach-card">
-  <img class="coach-photo" src={encodeURI(person.photo)} alt={person.name} loading="lazy"/>
+  {/* astro makes webp copies at these widths, and the browser picks the smallest one that
+      still looks sharp. the card is never much wider than 340px, so 680px already covers
+      sharp phone and laptop screens without sending a bigger file than we need */}
+  <Image
+    class="coach-photo"
+    src={person.photo}
+    alt={person.name}
+    width={680}
+    widths={[340, 680]}
+    sizes="(max-width: 600px) 100vw, (max-width: 1060px) 50vw, 340px"
+    quality={75}
+    loading="lazy"
+  />
   <div class="coach-info">
     {person.tag && <div class="coach-tag">{person.tag}</div>}
     <h4 class="coach-name">{person.name}</h4>
@@ -23,7 +36,8 @@ const { person } = Astro.props;
 <style>
   .coach-card{background:var(--bg2);border:1px solid var(--border);border-radius:6px;overflow:hidden;transition:border-color .2s,transform .2s}
   .coach-card:hover{border-color:var(--orange);transform:translateY(-3px)}
-  .coach-photo{width:100%;aspect-ratio:1/1;object-fit:cover;object-position:center 28%;display:block;filter:grayscale(1);transition:filter .3s}
+  /* height:auto stops the img's height attribute from overriding the square crop */
+  .coach-photo{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;object-position:center 28%;display:block;filter:grayscale(1);transition:filter .3s}
   .coach-card:hover .coach-photo{filter:grayscale(0)}
   .coach-info{padding:1rem 1.1rem 1.25rem}
   .coach-name{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:.03em;color:var(--text);margin-bottom:.35rem}

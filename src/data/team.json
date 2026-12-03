@@ -3,32 +3,32 @@
     {
       "name": "Coach Akshit",
       "tag": "Founder",
-      "photo": "/people/coaches/Coach Akshit.jpeg",
+      "photo": "coaches/akshit.jpeg",
       "about": "The man who started it all, with a simple vision: a healthy world, built one healthy person at a time. Smiles widest right when it starts to hurt."
     },
     {
       "name": "Coach Amit",
-      "photo": "/people/coaches/Coach Amit.jpeg",
+      "photo": "coaches/amit.jpeg",
       "about": "The most experienced coach in the building and the softest spoken. Never raises his voice, yet you will still find that extra rep every single time."
     },
     {
       "name": "Coach Abhijeet",
-      "photo": "/people/coaches/Coach Abhijeet.jpeg",
+      "photo": "coaches/abhijeet.jpeg",
       "about": "Solid, experienced, and calm under a heavy barbell. Off the clock he is out chasing sunsets on his motorbike, on the clock he is chasing your last rep."
     },
     {
       "name": "Coach Pearl",
-      "photo": "/people/coaches/Coach Pearl.jpeg",
+      "photo": "coaches/pearl.jpeg",
       "about": "The kindest person in the building, and it shows. Walks in with enough positive energy to power the speakers, then fixes your squat and your mood in the same breath."
     },
     {
       "name": "Coach Pathan",
-      "photo": "/people/coaches/Coach Pathan.jpeg",
+      "photo": "coaches/pathan.jpeg",
       "about": "Powerlifter at heart. Turns \"I can't\" into \"I just did\" in about an hour. Whatever you deadlift, he warms up with it."
     },
     {
       "name": "Coach Vardhan",
-      "photo": "/people/coaches/Coach Vardhan.jpeg",
+      "photo": "coaches/vardhan.jpeg",
       "about": "Fitness influencer, lifter first. Loves lifting more than burpees, which is saying something at a crossfit box. PS: still not over his RE."
     }
   ],
@@ -36,7 +36,7 @@
     {
       "name": "Khairul",
       "tag": "Backbone of the Box",
-      "photo": "/people/support-staff/Khairul.jpeg",
+      "photo": "support-staff/khairul.jpeg",
       "about": "Keeps the box spotless, the kettlebells racked, and the vibe high. Nothing here runs without him, which is exactly why he is the backbone."
     }
   ]
