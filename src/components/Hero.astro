@@ -1,8 +1,8 @@
 ---
 // the top of the page: the big headline and buttons on the left, and one of the hero photos
-// on the right, cut by the slash. which photo shows is picked at random once per visit
-// (the 5 photos marked "hero" in src/data/gallery.json). on phones the photo sits on top
-// with a slanted bottom edge instead.
+// on the right, cut by the slash. which photo shows is picked at random every time the page
+// loads, and never the same one twice in a row (from the photos marked "hero" in
+// src/data/gallery.json). on phones the photo sits on top with a slanted bottom edge instead.
 import { Image } from 'astro:assets';
 import { heroes } from '../data/gallery';
 ---
@@ -44,21 +44,24 @@ import { heroes } from '../data/gallery';
   </div>
 
   {/* this runs right here, while the page is still loading, so the photo is picked before
-      the browser starts fetching any of them. the pick is kept for the whole visit. */}
+      the browser starts fetching any of them. it remembers the last photo shown, so a
+      refresh always brings a different one. */}
   <script is:inline>
     (function () {
       var hero = document.currentScript.parentElement;
       var imgs = hero.querySelectorAll('.hero-img');
-      // careful: nothing saved comes back as null, and Number(null) is 0, a real photo
-      var pick = -1;
+      // the photo shown last time. careful: nothing saved comes back as null, and
+      // Number(null) is 0, a real photo
+      var last = -1;
       try {
-        var saved = sessionStorage.getItem('cfhc-hero');
-        if (saved !== null) pick = Number(saved);
+        var saved = localStorage.getItem('cfhc-hero-last');
+        if (saved !== null) last = Number(saved);
       } catch (e) {}
-      if (!(pick >= 0 && pick < imgs.length)) {
-        pick = Math.floor(Math.random() * imgs.length);
-        try { sessionStorage.setItem('cfhc-hero', String(pick)); } catch (e) {}
-      }
+      // pick from the others, skipping last time's photo (unless there's only one)
+      var skip = imgs.length > 1 && last >= 0 && last < imgs.length;
+      var pick = Math.floor(Math.random() * (skip ? imgs.length - 1 : imgs.length));
+      if (skip && pick >= last) pick++;
+      try { localStorage.setItem('cfhc-hero-last', String(pick)); } catch (e) {}
       imgs.forEach(function (img, i) { img.hidden = i !== pick; });
       var chosen = imgs[pick];
       chosen.loading = 'eager';

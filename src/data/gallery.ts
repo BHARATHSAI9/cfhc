@@ -20,7 +20,7 @@ const photo = z
     photo: z.string().refine((p) => images.has(p), {
       error: (issue) => `no photo at src/assets/gallery/${issue.input}`,
     }),
-    // hero: one of these is picked at random for the top of the page, once per visit
+    // hero: one of these is picked at random for the top of the page, a different one each load
     // gallery: the photo wall
     // anywhere: free for the design to use in other sections
     spot: z.enum(['hero', 'gallery', 'anywhere']),

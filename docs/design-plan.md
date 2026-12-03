@@ -52,8 +52,8 @@ desktop:
 ├──────────────────────────────┬───────────────────────────────┤
 │                              ╱                               │
 │  FITNESS FOR                ╱      one of the 5 heroes,      │
-│  EVERYONE.                 ╱       picked at random once     │
-│  EXCUSES FOR              ╱        per visit, cut by the     │
+│  EVERYONE.                 ╱       picked at random on       │
+│  EXCUSES FOR              ╱        every load, cut by the    │
 │  N̶O̶ ̶O̶N̶E̶.                  ╱         slash                   │
 │                         ╱                                    │
 │  Official CrossFit     ╱                                     │
@@ -82,7 +82,8 @@ phone:
 ```
 
 - the hero photo comes from the 5 `hero` photos in `src/data/gallery.json`, chosen at random
-  once per browser session, and cropped around each photo's `focus` point.
+  on every page load (never the same one twice in a row), and cropped around each photo's
+  `focus` point. (first planned as once per browser session, changed on 2026-12-03.)
 - the stats bar (∞ burpees, 0 excuses) is dropped.
 - the big logo moves into the nav, small.
 
