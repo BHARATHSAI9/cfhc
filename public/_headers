@@ -1,0 +1,8 @@
+# extra response headers cloudflare adds to our files.
+#
+# everything in /_astro/ (fonts, css, scripts, resized photos) gets a new name whenever
+# its contents change, so browsers can keep a copy for a whole year without ever
+# asking again. pages like index.html keep cloudflare's default (check every visit),
+# so a new deploy shows up straight away.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
