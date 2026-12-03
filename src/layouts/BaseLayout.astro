@@ -2,6 +2,7 @@
 // the shared shell for every page: the html and body tags, plus the head bits
 // every page needs (meta tags, social share preview, favicons, fonts, styles).
 // a page can add its own extra head tags through the "head" slot.
+import { Font } from 'astro:assets';
 import '../styles/global.css';
 
 interface Props {
@@ -53,7 +54,11 @@ const shareImage = new URL('/og-image.png', Astro.site);
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"/>
   <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
 
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;1,700&family=Barlow:wght@400;500&display=swap" rel="stylesheet"/>
+  {/* our own copies of the fonts. the two that show first, in the nav, ticker and hero,
+      get a head start so the top of the page doesn't flash a plain font */}
+  <Font cssVariable="--font-display" preload />
+  <Font cssVariable="--font-condensed" preload={[{ weight: 700, style: 'normal' }]} />
+  <Font cssVariable="--font-body" />
 
   <slot name="head"/>
 </head>
