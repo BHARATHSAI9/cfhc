@@ -1,12 +1,12 @@
 ---
-// the wod generator. pick box or home, roll a workout, flip between scaled and rx.
-// the workouts live in src/data/wods.ts, the script below does the rolling
+// the wod generator. pick box or home, roll a workout, flip between scaled and rx, then
+// run it with the timer underneath. the workouts live in src/data/wods.ts, the script
+// below does the rolling and src/scripts/wod-timer.ts runs the clock
 ---
 
 <div class="section-wrap" id="wod">
-  <div class="section-label">Interactive</div>
   <h2 class="section-title">Today's WOD Generator</h2>
-  <p class="section-body">Pick where you're training and roll the dice. Real crossfit benchmarks for the box, no-equipment burners for home. Scale it down or send it RX, it's the same workout either way.</p>
+  <p class="section-body">Pick where you're training and roll the dice. Real CrossFit benchmarks for the box, no-equipment burners for home. Scale it down or send it RX, then hit start and the timer runs it for you.</p>
   <div class="wod-card">
     <div class="wod-toggle" role="group" aria-label="Where are you training">
       <button class="wod-btn mode-btn hot" data-mode="gym">🏋️ At the Box</button>
@@ -21,6 +21,18 @@
         <button class="wod-btn level-btn hot" data-level="rx">💀 RX</button>
       </div>
     </div>
+
+    {/* the timer shows up once a workout is rolled. role="timer" tells screen readers it's
+        a clock, so they don't read out every second. the label line above it is read out
+        when it changes, like "minute 4 of 30" */}
+    <div class="wod-timer" id="wodTimer" hidden>
+      <p class="timer-label" id="timerLabel" aria-live="polite"></p>
+      <div class="timer-clock" id="timerClock" role="timer"></div>
+      <div class="timer-actions">
+        <button class="wod-btn hot" id="timerStart" type="button">▶ Start</button>
+        <button class="wod-btn" id="timerReset" type="button">↺ Reset</button>
+      </div>
+    </div>
   </div>
   <p class="wod-note">⚠️ Side effects: lying on the floor, questioning your choices, and coming back tomorrow.</p>
 </div>
@@ -28,6 +40,7 @@
 <script>
   import { byId } from '../scripts/dom';
   import { WODS, type Wod } from '../data/wods';
+  import { loadTimer } from '../scripts/wod-timer';
 
   type Mode = keyof typeof WODS;
   type Level = 'rx' | 'scaled';
@@ -78,6 +91,7 @@
     render(wod);
     levelBox.hidden = false;
     genBtn.textContent = '🎲 Another One';
+    loadTimer(wod.timer);
   }
 
   document.querySelectorAll<HTMLElement>('.mode-btn').forEach((b) =>
@@ -118,6 +132,16 @@
   .wod-btn{background:transparent;border:1px solid var(--border2);color:var(--text2);font-family:var(--font-condensed);font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:.5rem 1rem;border-radius:3px;cursor:pointer;transition:all .2s}
   .wod-btn:hover{border-color:var(--orange);color:var(--orange)}
   .wod-btn.hot{background:var(--orange);border-color:var(--orange);color:#fff}
+  /* the timer sits under the workout, split off by a thin line */
+  .wod-timer{margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid var(--border)}
+  .wod-timer[hidden]{display:none}
+  .timer-label{font-family:var(--font-condensed);font-size:.85rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text2);min-height:1.2em}
+  /* tabular numbers so the digits don't jiggle as they change */
+  .timer-clock{font-family:var(--font-display);font-size:clamp(4rem,16vw,6.5rem);line-height:1;letter-spacing:.02em;color:var(--text);font-variant-numeric:tabular-nums;margin:.35rem 0 .9rem}
+  .timer-actions{display:flex;gap:.6rem;flex-wrap:wrap}
+  .timer-actions .wod-btn{font-size:.9rem;padding:.65rem 1.3rem}
+  .wod-btn:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+
   /* the cheeky side effects line under the card */
-  .wod-note{font-size:.78rem;color:var(--text3);font-family:var(--font-condensed);letter-spacing:.05em;text-align:center}
+  .wod-note{font-size:.78rem;color:var(--text3);font-family:var(--font-condensed);letter-spacing:.05em;max-width:660px}
 </style>
