@@ -1,6 +1,7 @@
 ---
 // the class schedule. the hours and class times live in src/data/schedule.json,
-// so changing a timing never touches this file
+// so changing a timing never touches this file. a small script marks today's card and
+// the next class, worked out in indian time.
 import { hours, cards, formatTime } from '../data/schedule';
 
 // e.g. "6 AM to 9 PM Monday to Friday, and 8 AM to 6 PM on Saturday"
@@ -10,32 +11,36 @@ const openHours = hours
 ---
 
 <div class="section-wrap" id="schedule">
-  <div class="section-label">Timings</div>
   <h2 class="section-title">Class Schedule</h2>
-  <p class="section-body">The box is open {openHours}. Coached group sessions run at the times below. Outside those hours the floor is open gym, so you can drop in and train on your own with crossfit, hyrox or traditional gym equipment.</p>
+  <p class="section-body">The box is open {openHours}. Coached group sessions run at the times below. Outside those hours the floor is open gym, so you can drop in and train on your own with CrossFit, Hyrox or traditional gym equipment.</p>
+
+  {/* filled in by the script below. without javascript it just stays hidden */}
+  <p class="next-class" id="nextClass" hidden><span class="next-dot" aria-hidden="true"></span><span id="nextClassText"></span></p>
+
   <div class="schedule-grid">
     {cards.map((card) =>
       'rest' in card ? (
-        <div class="sched-card sched-card--rest">
+        <div class="sched-card sched-card--rest" data-days={card.days.join(' ')}>
           <div class="sched-rest-emoji">😴</div>
-          <h4 class="sched-day">{card.title}</h4>
+          <h3 class="sched-day">{card.title} <span class="today-tag" hidden>Today</span></h3>
           <div class="sched-block">Rest Day</div>
           <p class="sched-rest-text">{card.rest}</p>
         </div>
       ) : (
-        <div class="sched-card">
-          <h4 class="sched-day">{card.title}</h4>
+        <div class="sched-card" data-days={card.days.join(' ')}>
+          <h3 class="sched-day">{card.title} <span class="today-tag" hidden>Today</span></h3>
           {card.groups.map((group) => (
             <>
               {group.label && <div class="sched-block">{group.label}</div>}
-              {/* named classes get a row each, plain ones sit together as a row of time pills */}
+              {/* named classes get a row each, plain ones sit together as a row of time pills.
+                  data-time is what the script reads to find the next class */}
               {group.classes[0].name ? (
                 group.classes.map((c) => (
-                  <div class="sched-session"><span class="time-pill">{formatTime(c.time)}</span><span class="sched-session-name">{c.name}</span></div>
+                  <div class="sched-session"><span class="time-pill" data-time={c.time} data-name={c.name}>{formatTime(c.time)}</span><span class="sched-session-name">{c.name}</span></div>
                 ))
               ) : (
                 <div class="time-pills">
-                  {group.classes.map((c) => <span class="time-pill">{formatTime(c.time)}</span>)}
+                  {group.classes.map((c) => <span class="time-pill" data-time={c.time}>{formatTime(c.time)}</span>)}
                 </div>
               )}
             </>
@@ -46,11 +51,75 @@ const openHours = hours
               <div class="time-pills"><span class="time-pill">{formatTime(card.openGym.from)} to {formatTime(card.openGym.to)}</span></div>
             </>
           )}
+          {card.note && <p class="sched-note">{card.note}</p>}
         </div>
       ),
     )}
   </div>
 </div>
+
+<script>
+  // the box is in hyderabad, so "now" is always indian time, whatever time zone the
+  // visitor's phone is set to
+  const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const indiaClock = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata',
+    weekday: 'long',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  });
+
+  // today as a number (0 is sunday) and the time as "HH:MM", same as schedule.json
+  function indiaNow() {
+    const parts = indiaClock.formatToParts(new Date());
+    const part = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+    return { day: DAYS.indexOf(part('weekday')), time: `${part('hour')}:${part('minute')}` };
+  }
+
+  const cards = [...document.querySelectorAll<HTMLElement>('#schedule .sched-card')];
+  const badge = document.getElementById('nextClass')!;
+  const badgeText = document.getElementById('nextClassText')!;
+
+  const cardFor = (day: number) => cards.find((card) => card.dataset.days?.split(' ').includes(DAYS[day]));
+  // a card's classes, earliest first
+  const classesOn = (card: HTMLElement | undefined) =>
+    card ? [...card.querySelectorAll<HTMLElement>('[data-time]')].sort((a, b) => a.dataset.time!.localeCompare(b.dataset.time!)) : [];
+
+  function update() {
+    const now = indiaNow();
+    cards.forEach((card) => {
+      card.classList.remove('is-today');
+      card.querySelector<HTMLElement>('.today-tag')!.hidden = true;
+      card.querySelectorAll('.is-next').forEach((pill) => pill.classList.remove('is-next'));
+    });
+
+    const today = cardFor(now.day);
+    if (today) {
+      today.classList.add('is-today');
+      today.querySelector<HTMLElement>('.today-tag')!.hidden = false;
+    }
+
+    // look through today and the coming week for the first class that hasn't started yet.
+    // a class that started at 6:00 is under way at 6:10, so the next one is the 7:00
+    for (let ahead = 0; ahead <= 7; ahead++) {
+      const next = classesOn(cardFor((now.day + ahead) % 7)).find((pill) => ahead > 0 || pill.dataset.time! > now.time);
+      if (!next) continue;
+      const when = ahead === 0 ? 'today' : ahead === 1 ? 'tomorrow' : DAYS[(now.day + ahead) % 7];
+      const name = next.dataset.name ? `, ${next.dataset.name}` : '';
+      badgeText.textContent = `Next class: ${when} at ${next.textContent}${name}`;
+      // only light up the pill when it's today, so it never looks like today's class
+      if (ahead === 0) next.classList.add('is-next');
+      badge.hidden = false;
+      return;
+    }
+    badge.hidden = true;
+  }
+
+  update();
+  // keep it right for anyone who leaves the page open
+  setInterval(update, 60_000);
+</script>
 
 <style>
   /* two even columns (mon-fri and saturday) with sunday spanning full width below. one column on small screens */
@@ -58,7 +127,7 @@ const openHours = hours
   @media(max-width:640px){.schedule-grid{grid-template-columns:1fr}}
   .sched-card{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:1.5rem;position:relative;overflow:hidden;transition:background .3s,border-color .3s}
   .sched-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--orange)}
-  .sched-day{font-family:var(--font-display);font-size:1.5rem;letter-spacing:.03em;color:var(--text);margin-bottom:.5rem}
+  .sched-day{font-family:var(--font-display);font-weight:400;font-size:1.5rem;letter-spacing:.03em;color:var(--text);margin-bottom:.5rem;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
   .sched-block{font-family:var(--font-condensed);font-size:.7rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--orange);margin:.9rem 0 .5rem}
   .time-pills{display:flex;flex-wrap:wrap;gap:.45rem}
   .time-pill{font-family:var(--font-condensed);font-size:.82rem;font-weight:600;letter-spacing:.04em;color:var(--text2);border:1px solid var(--border2);border-radius:3px;padding:.3rem .6rem;white-space:nowrap}
@@ -67,5 +136,17 @@ const openHours = hours
   .sched-rest-text{font-family:var(--font-condensed);font-size:.9rem;color:var(--text2);line-height:1.5}
   /* the rest day card is sparse, so span it full width on its own row and center it so it stays balanced */
   .sched-card--rest{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .sched-card--rest .sched-day{justify-content:center}
   .sched-rest-emoji{font-size:2.4rem;margin-bottom:.4rem;line-height:1}
+  .sched-note{font-family:var(--font-condensed);font-size:.95rem;color:var(--text2);line-height:1.45;margin-top:1.1rem;padding-top:.9rem;border-top:1px solid var(--border)}
+
+  /* today and the next class. the [hidden] rules are needed because a display value in
+     these classes would otherwise beat the hidden attribute */
+  .sched-card.is-today{border-color:var(--orange)}
+  .today-tag{font-family:var(--font-condensed);font-size:.68rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#fff;background:var(--orange);border-radius:3px;padding:.2rem .5rem;line-height:1.2}
+  .today-tag[hidden]{display:none}
+  .time-pill.is-next{color:#fff;background:var(--orange);border-color:var(--orange)}
+  .next-class{display:inline-flex;align-items:center;gap:.6rem;font-family:var(--font-condensed);font-size:1.05rem;font-weight:600;color:var(--text);background:var(--bg2);border:1px solid var(--border);border-left:3px solid var(--orange);border-radius:3px;padding:.55rem 1rem;margin-bottom:1.25rem}
+  .next-class[hidden]{display:none}
+  .next-dot{width:.55rem;height:.55rem;border-radius:50%;background:var(--orange);flex-shrink:0}
 </style>

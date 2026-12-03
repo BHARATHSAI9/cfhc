@@ -26,20 +26,31 @@ const group = z
     message: 'give every class in a group a name, or none of them',
   });
 
-// a normal day card lists its classes, a rest day card just has a note
+// a normal day card lists its classes, a rest day card just has a note.
+// "days" says which days a card covers, so the page can mark today's card
 const dayCard = z.strictObject({
   title: z.string().min(1),
+  days: z.array(day).min(1),
   groups: z.array(group).min(1),
   openGym: z.strictObject({ from: time, to: time }).optional(),
+  // optional line at the bottom of the card, like the strong saturdays one
+  note: z.string().min(1).optional(),
 });
 const restCard = z.strictObject({
   title: z.string().min(1),
+  days: z.array(day).min(1),
   rest: z.string().min(1),
 });
 
 const schedule = z.strictObject({
   boxHours: z.array(boxHours).min(1),
-  cards: z.array(z.union([dayCard, restCard])).min(1),
+  cards: z
+    .array(z.union([dayCard, restCard]))
+    .min(1)
+    .refine((list) => {
+      const days = list.flatMap((c) => c.days);
+      return new Set(days).size === days.length;
+    }, 'a day is on more than one card'),
 });
 
 const result = schedule.safeParse(raw);
