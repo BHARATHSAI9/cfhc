@@ -1,30 +1,55 @@
 ---
-// the section nav. sits under the ticker and sticks to the top while you scroll
+// the nav bar under the ticker. it sticks to the top while you scroll: logo, the four
+// main sections, the light / dark switch and the free trial button. on phones only the
+// logo, the switch and the button fit, the page is one long scroll anyway.
+import { Image } from 'astro:assets';
+import ThemeToggle from './ThemeToggle.astro';
+import logo from '../assets/logo/logo.png';
+import logoOnDark from '../assets/logo/logo-on-dark.png';
 ---
 
 <nav class="site-nav" aria-label="Site">
   <div class="nav-inner">
-    <a class="nav-logo" href="#">CFHC</a>
-    <a class="nav-link" href="#offer">What We Offer</a>
-    <a class="nav-link" href="#coaches">Our Team</a>
-    <a class="nav-link" href="#schedule">Schedule</a>
-    <a class="nav-link" href="#wod">WOD Generator</a>
-    <a class="nav-link" href="#excuses">Excuse Buster</a>
-    <a class="nav-link" href="#contact">Contact</a>
-    <a class="nav-link" href="#careers">Careers</a>
-    <a class="nav-cta js-trial" href="https://instagram.com/crossfithiteccity" target="_blank" rel="noopener">Free Trial</a>
+    <a class="nav-logo" href="#">
+      {/* two versions of the logo, the css shows the one that suits the theme */}
+      <Image class="logo-light" src={logo} alt="CrossFit HITEC City" height={36} densities={[1, 2]} loading="eager" />
+      <Image class="logo-dark" src={logoOnDark} alt="CrossFit HITEC City" height={36} densities={[1, 2]} loading="eager" />
+    </a>
+    <div class="nav-links">
+      <a class="nav-link" href="#offer">Classes</a>
+      <a class="nav-link" href="#coaches">Coaches</a>
+      <a class="nav-link" href="#schedule">Schedule</a>
+      <a class="nav-link" href="#contact">Visit</a>
+    </div>
+    <div class="nav-actions">
+      <ThemeToggle/>
+      <a class="nav-cta js-trial" href="https://instagram.com/crossfithiteccity" target="_blank" rel="noopener">Free Trial</a>
+    </div>
   </div>
 </nav>
 
 <style>
-  /* sits under the ticker and sticks to the top of the screen while you scroll.
-     the floating theme button sits on top of it, so the inner row leaves room on the right */
   .site-nav{position:sticky;top:0;z-index:250;background:var(--bg2);border-bottom:1px solid var(--border);transition:background .3s,border-color .3s}
-  .nav-inner{display:flex;align-items:center;gap:1.25rem;padding:.7rem 1rem;padding-right:7.5rem;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-  .nav-inner::-webkit-scrollbar{display:none}
-  .nav-logo{font-family:var(--font-display);font-size:1.3rem;line-height:1;color:var(--orange);text-decoration:none;letter-spacing:.06em}
-  .nav-link{font-family:var(--font-condensed);font-size:.8rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--text2);text-decoration:none;transition:color .2s}
+  .nav-inner{display:flex;align-items:center;gap:1.75rem;padding:.55rem 1rem}
+  .nav-logo{display:flex;flex-shrink:0}
+  /* no display here on purpose, it would beat the show / hide rules below */
+  .nav-logo img{height:36px;width:auto}
+  .logo-dark{display:none}
+  :global([data-theme="dark"]) .logo-light{display:none}
+  :global([data-theme="dark"]) .logo-dark{display:block}
+  .nav-links{display:flex;gap:1.5rem}
+  .nav-link{font-family:var(--font-condensed);font-size:.85rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--text2);text-decoration:none;transition:color .2s}
   .nav-link:hover{color:var(--orange)}
-  .nav-cta{margin-left:auto;background:var(--orange);color:#fff;font-family:var(--font-condensed);font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:.45rem 1.1rem;text-decoration:none;clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);transition:background .2s}
+  .nav-actions{margin-left:auto;display:flex;align-items:center;gap:.75rem}
+  .nav-cta{background:var(--orange);color:#fff;font-family:var(--font-condensed);font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:.45rem 1.1rem;text-decoration:none;white-space:nowrap;clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);transition:background .2s}
   .nav-cta:hover{background:#c45e0e}
+  /* phones: the links don't fit next to everything else, so they step aside */
+  @media (max-width:760px){
+    .nav-links{display:none}
+    .nav-inner{gap:.75rem}
+  }
+  /* the smallest phones: a slightly smaller logo so the row still fits */
+  @media (max-width:360px){
+    .nav-logo img{height:30px}
+  }
 </style>

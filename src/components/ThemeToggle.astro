@@ -1,6 +1,6 @@
 ---
-// the floating light / dark switch in the top right corner. the site is always light
-// until someone taps this, and then it remembers their choice for next time
+// the light / dark switch, it lives in the nav bar. the site is always light until
+// someone taps this, and then it remembers their choice for next time
 ---
 
 {/* both versions of the text are here, and the css shows the one that matches the page,
@@ -41,7 +41,7 @@
 </script>
 
 <style>
-  .theme-btn{position:fixed;top:1rem;right:1rem;z-index:300;background:var(--bg2);border:1px solid var(--border2);border-radius:50px;padding:.35rem .9rem;cursor:pointer;display:flex;align-items:center;gap:.4rem;font-family:var(--font-condensed);font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text2);transition:border-color .2s,color .2s,background .3s}
+  .theme-btn{flex-shrink:0;background:var(--bg2);border:1px solid var(--border2);border-radius:50px;padding:.35rem .9rem;cursor:pointer;display:flex;align-items:center;gap:.4rem;font-family:var(--font-condensed);font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text2);transition:border-color .2s,color .2s,background .3s}
   .theme-btn:hover{border-color:var(--orange);color:var(--orange)}
   /* display:contents lets the icon and word sit in the button's own row, like before */
   .when-light{display:contents}
