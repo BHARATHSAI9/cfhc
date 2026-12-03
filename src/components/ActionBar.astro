@@ -1,0 +1,56 @@
+---
+// the bar pinned to the bottom of phone screens: free trial, whatsapp and call, always
+// one tap away. it keeps out of the way while the hero's own buttons are on screen, and
+// slides up once you scroll past them. it starts tucked away so it doesn't flash up and
+// slide off again on page load. without javascript the noscript style keeps it up.
+// phones only, bigger screens never see it.
+const WHATSAPP = 'https://wa.me/919811176700?text=Hi!%20I%20want%20to%20book%20my%20free%20trial%20class%20at%20CrossFit%20HITEC%20City.';
+---
+
+<div class="action-bar bar-away" id="actionBar" role="region" aria-label="Quick actions">
+  <a class="bar-btn bar-trial js-trial" href="https://instagram.com/crossfithiteccity" target="_blank" rel="noopener">📲 Free trial</a>
+  <a class="bar-btn" href={WHATSAPP} target="_blank" rel="noopener">💬 WhatsApp</a>
+  <a class="bar-btn" href="tel:+919811176700">📞 Call</a>
+</div>
+<noscript><style>.action-bar.bar-away{translate:none}</style></noscript>
+
+<script>
+  import { byId } from '../scripts/dom';
+
+  const bar = byId('actionBar');
+  const heroButtons = document.querySelector('.hero .cta-group');
+
+  // while the hero buttons are on screen the bar slides away. inert takes its buttons out
+  // of the tab order too, so keyboard users don't land on something they can't see
+  if (!heroButtons) {
+    bar.classList.remove('bar-away');
+  } else {
+    new IntersectionObserver(([entry]) => {
+      bar.classList.toggle('bar-away', entry.isIntersecting);
+      bar.inert = entry.isIntersecting;
+      // the first placement happens without sliding, on small phones the hero buttons start
+      // below the fold and the bar is simply there. after that it slides
+      requestAnimationFrame(() => bar.classList.add('bar-slides'));
+    }).observe(heroButtons);
+  }
+</script>
+
+<style>
+  .action-bar{display:none}
+
+  @media (max-width:760px){
+    .action-bar{position:fixed;left:0;right:0;bottom:0;z-index:300;display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:.5rem;padding:.6rem .75rem calc(.6rem + env(safe-area-inset-bottom));background:var(--bg2);border-top:1px solid var(--border);box-shadow:0 -6px 20px rgba(0,0,0,.12)}
+    .action-bar.bar-slides{transition:translate .25s ease-out}
+    .action-bar.bar-away{translate:0 110%}
+    /* room at the bottom of the page, so the bar never sits on top of the footer */
+    :global(body){padding-bottom:4.5rem}
+  }
+
+  .bar-btn{display:flex;align-items:center;justify-content:center;gap:.35rem;min-height:2.9rem;padding:0 .5rem;border:1px solid var(--border2);border-radius:4px;text-decoration:none;white-space:nowrap;font-family:var(--font-condensed);font-size:.9rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text);background:transparent}
+  .bar-trial{background:var(--orange);border-color:var(--orange);color:#fff}
+  .bar-btn:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+
+  @media (prefers-reduced-motion:reduce){
+    .action-bar.bar-slides{transition:none}
+  }
+</style>
