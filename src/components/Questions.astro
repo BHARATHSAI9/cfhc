@@ -1,0 +1,63 @@
+---
+// common questions, each one opens to show its answer. they're <details> elements, so
+// opening and closing works without any script, with a keyboard and with screen readers.
+// the questions live in src/data/questions.ts
+import { questions } from '../data/questions';
+
+const whatsapp = `https://wa.me/919811176700?text=${encodeURIComponent("Hi! I'd like to know about joining CrossFit HITEC City.")}`;
+---
+
+<div class="section-wrap" id="questions">
+  <h2 class="section-title">Questions</h2>
+  <p class="section-body">The ones we hear most. Anything else, just ask.</p>
+
+  <div class="q-list">
+    {questions.map((q, i) => (
+      // the first one (how much) starts open, since it's what most people come here for
+      <details class="q-item" open={i === 0}>
+        <summary class="q-question">{q.question}</summary>
+        <div class="q-answer">
+          <p>{q.answer}</p>
+          {q.link && (
+            <a
+              class="q-link"
+              href={q.link.href}
+              {...(q.link.href.startsWith('http') && { target: '_blank', rel: 'noopener' })}
+            >{q.link.text}</a>
+          )}
+          {q.askUs && (
+            <div class="q-ask">
+              <a class="btn-primary" href={whatsapp} target="_blank" rel="noopener">💬 WhatsApp us</a>
+              <a class="btn-secondary" href="https://ig.me/m/crossfithiteccity" target="_blank" rel="noopener">📲 DM on Instagram</a>
+            </div>
+          )}
+        </div>
+      </details>
+    ))}
+  </div>
+</div>
+
+<style>
+  .q-list{border-top:1px solid var(--border);max-width:760px}
+  .q-item{border-bottom:1px solid var(--border)}
+  /* the question row. the browser's own triangle is swapped for a plus that turns into an x */
+  .q-question{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.15rem 0;font-family:var(--font-condensed);font-size:1.2rem;font-weight:700;letter-spacing:.02em;color:var(--text);transition:color .2s}
+  .q-question::-webkit-details-marker{display:none}
+  .q-question::after{content:'+';flex-shrink:0;font-family:var(--font-body);font-size:1.6rem;font-weight:400;line-height:1;color:var(--orange);transition:rotate .2s}
+  .q-item[open] .q-question::after{rotate:45deg}
+  .q-question:hover{color:var(--orange)}
+  .q-question:focus-visible{outline:3px solid var(--orange);outline-offset:3px;border-radius:2px}
+  .q-answer{padding:0 2.5rem 1.35rem 0}
+  .q-answer p{color:var(--text2);line-height:1.65}
+  .q-link{display:inline-block;margin-top:.6rem;font-family:var(--font-condensed);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.9rem;color:var(--orange);text-decoration:underline;text-underline-offset:3px}
+  .q-link:hover{text-decoration-thickness:2px}
+  .q-ask{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.1rem}
+
+  @media (max-width:600px){
+    .q-question{font-size:1.08rem;padding:1rem 0}
+    .q-answer{padding-right:0}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .q-question::after{transition:none}
+  }
+</style>

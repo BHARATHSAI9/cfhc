@@ -2,12 +2,7 @@
 // the class schedule. the hours and class times live in src/data/schedule.json,
 // so changing a timing never touches this file. a small script marks today's card and
 // the next class, worked out in indian time.
-import { hours, cards, formatTime } from '../data/schedule';
-
-// e.g. "6 AM to 9 PM Monday to Friday, and 8 AM to 6 PM on Saturday"
-const openHours = hours
-  .map((h) => `${formatTime(h.opens, { short: true })} to ${formatTime(h.closes, { short: true })} ${h.when}`)
-  .join(', and ');
+import { cards, formatTime, openHours } from '../data/schedule';
 ---
 
 <div class="section-wrap" id="schedule">

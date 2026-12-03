@@ -67,3 +67,9 @@ export function formatTime(hhmm: string, { short = false } = {}) {
   const hour12 = h % 12 === 0 ? 12 : h % 12;
   return short && m === 0 ? `${hour12} ${suffix}` : `${hour12}:${String(m).padStart(2, '0')} ${suffix}`;
 }
+
+// the opening hours as a sentence, e.g. "6 AM to 9 PM Monday to Friday, and 8 AM to 6 PM
+// on Saturday". the schedule section and the questions both use it
+export const openHours = hours
+  .map((h) => `${formatTime(h.opens, { short: true })} to ${formatTime(h.closes, { short: true })} ${h.when}`)
+  .join(', and ');
