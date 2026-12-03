@@ -38,6 +38,8 @@ body{background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;min-
 .btn-primary:hover{background:#c45e0e;transform:translateY(-2px)}
 .btn-secondary{background:transparent;color:var(--text);border:1px solid var(--border2);font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:.8rem 2rem;border-radius:3px;text-decoration:none;cursor:pointer;transition:border-color .2s,color .2s,transform .15s;display:inline-flex;align-items:center;gap:.5rem}
 .btn-secondary:hover{border-color:var(--orange);color:var(--orange);transform:translateY(-2px)}
+/* centers a single button on its own row, like under the offer cards and the excuse card */
+.button-row{display:flex;justify-content:center}
 
 /* ── SECTION ── */
 /* scroll-margin keeps anchored sections from hiding under the fixed nav */

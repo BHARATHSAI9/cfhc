@@ -43,3 +43,21 @@
     </div>
   </div>
 </div>
+
+<style>
+  /* two even columns (mon-fri and saturday) with sunday spanning full width below. one column on small screens */
+  .schedule-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  @media(max-width:640px){.schedule-grid{grid-template-columns:1fr}}
+  .sched-card{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:1.5rem;position:relative;overflow:hidden;transition:background .3s,border-color .3s}
+  .sched-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--orange)}
+  .sched-day{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:.03em;color:var(--text);margin-bottom:.5rem}
+  .sched-block{font-family:'Barlow Condensed',sans-serif;font-size:.7rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--orange);margin:.9rem 0 .5rem}
+  .time-pills{display:flex;flex-wrap:wrap;gap:.45rem}
+  .time-pill{font-family:'Barlow Condensed',sans-serif;font-size:.82rem;font-weight:600;letter-spacing:.04em;color:var(--text2);border:1px solid var(--border2);border-radius:3px;padding:.3rem .6rem;white-space:nowrap}
+  .sched-session{display:flex;align-items:center;gap:.7rem;margin-bottom:.7rem}
+  .sched-session-name{font-family:'Barlow Condensed',sans-serif;font-size:.95rem;font-weight:600;color:var(--text)}
+  .sched-rest-text{font-family:'Barlow Condensed',sans-serif;font-size:.9rem;color:var(--text2);line-height:1.5}
+  /* the rest day card is sparse, so span it full width on its own row and center it so it stays balanced */
+  .sched-card--rest{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .sched-rest-emoji{font-size:2.4rem;margin-bottom:.4rem;line-height:1}
+</style>

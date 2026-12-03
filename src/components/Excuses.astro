@@ -11,7 +11,14 @@
     <div class="excuse-text" id="excuseText">Click below and confess your excuse...</div>
     <div class="reply-text" id="replyText"></div>
   </div>
-  <div style="display:flex;justify-content:center">
+  <div class="button-row">
     <button class="btn-primary" onclick="bustExcuse()">😬 I have an excuse...</button>
   </div>
 </div>
+
+<style>
+  .excuse-card{background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:1.5rem 1.75rem;margin-bottom:1.25rem;transition:background .3s;position:relative;overflow:hidden;max-width:660px}
+  .excuse-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:#E87722}
+  .excuse-text{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-size:1.05rem;color:var(--text2);margin-bottom:.75rem;min-height:2.5rem;transition:opacity .2s}
+  .reply-text{font-family:'Barlow Condensed',sans-serif;font-size:1.15rem;font-weight:700;color:var(--orange);transition:opacity .2s}
+</style>

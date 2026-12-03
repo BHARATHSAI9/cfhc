@@ -54,8 +54,6 @@ const shareImage = new URL('/og-image.png', Astro.site);
   <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
 
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;1,700&family=Barlow:wght@400;500&display=swap" rel="stylesheet"/>
-  {/* the ?v= number busts browser caches, bump it whenever css changes. goes away in step 5 */}
-  <link rel="stylesheet" href="/css/styles.css?v=6"/>
 
   <slot name="head"/>
 </head>
