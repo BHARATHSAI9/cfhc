@@ -1,2 +1,9 @@
 # macOS folder metadata files, not part of the site
 .DS_Store
+
+# astro build output and its generated types
+dist/
+.astro/
+
+# installed packages, npm install brings them back
+node_modules/
