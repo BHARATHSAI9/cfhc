@@ -1,5 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Ticker from '../components/Ticker.astro';
+import SiteNav from '../components/SiteNav.astro';
+import Hero from '../components/Hero.astro';
 
 // structured data so search engines understand this is a crossfit gym in hyderabad,
 // with the address, phone and hours. it ends up as json in the page head.
@@ -52,56 +55,9 @@ const gymInfo = {
 
 <button class="theme-btn" id="themeBtn"><span id="themeIcon">☀️</span><span id="themeLabel">Light</span></button>
 
-<!-- ══ TICKER ══ -->
-<div class="ticker-wrap">
-  <div class="ticker" id="ticker">
-    <!-- JS duplicates these for seamless loop -->
-  </div>
-</div>
-
-<!-- ══ NAV ══ -->
-<!-- sits under the ticker and sticks to the top while you scroll -->
-<nav class="site-nav" aria-label="Site">
-  <div class="nav-inner">
-    <a class="nav-logo" href="#">CFHC</a>
-    <a class="nav-link" href="#offer">What We Offer</a>
-    <a class="nav-link" href="#coaches">Our Team</a>
-    <a class="nav-link" href="#schedule">Schedule</a>
-    <a class="nav-link" href="#wod">WOD Generator</a>
-    <a class="nav-link" href="#excuses">Excuse Buster</a>
-    <a class="nav-link" href="#contact">Contact</a>
-    <a class="nav-link" href="#careers">Careers</a>
-    <a class="nav-cta js-trial" href="https://instagram.com/crossfithiteccity" target="_blank" rel="noopener">Free Trial</a>
-  </div>
-</nav>
-
-<!-- ══ HERO ══ -->
-<div class="hero">
-  <div class="hero-slash-left"></div>
-  <div class="hero-slash-right"></div>
-
-  <div class="hero-inner">
-    <div class="logo-wrap">
-      <img src="logos/logo_without_bg.png" alt="CrossFit HITEC City"/>
-    </div>
-
-    <h1 class="hero-tagline">
-      Fitness For <span class="hi">Everyone.</span><br>
-      Excuses For <span class="strike">No One.</span>
-    </h1>
-    <p class="hero-sub">Official CrossFit Affiliate &nbsp;·&nbsp; ITPH CapitaLand HITEC City &nbsp;·&nbsp; Hyderabad</p>
-
-    <div class="stats-bar">
-      <div class="stat-item"><div class="stat-num"><svg class="stat-infinity" viewBox="0 0 64 32" role="img" aria-label="infinite"><path d="M32 16 C24 4 8 4 8 16 C8 28 24 28 32 16 C40 4 56 4 56 16 C56 28 40 28 32 16 Z" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="stat-label">Burpees Done</div></div>
-      <div class="stat-item"><div class="stat-num">0</div><div class="stat-label">Excuses Accepted</div></div>
-    </div>
-
-    <div class="cta-group">
-      <a class="btn-primary js-trial" href="https://instagram.com/crossfithiteccity" target="_blank" rel="noopener">📲 DM for Free Trial</a>
-      <a class="btn-secondary" href="tel:+919811176700">📞 Call Us</a>
-    </div>
-  </div>
-</div>
+<Ticker/>
+<SiteNav/>
+<Hero/>
 
 <div class="section-divider"></div>
 
