@@ -34,6 +34,8 @@
       </div>
     </div>
   </div>
+  {/* the gym clock is the same idea, made big for the tv at the box */}
+  <p class="wod-clock"><a href="/clock">📺 Need a big clock on the gym TV? Open the CFHC gym clock</a></p>
   <p class="wod-note">⚠️ Side effects: lying on the floor, questioning your choices, and coming back tomorrow.</p>
 </div>
 
@@ -141,6 +143,10 @@
   .timer-actions{display:flex;gap:.6rem;flex-wrap:wrap}
   .timer-actions .wod-btn{font-size:.9rem;padding:.65rem 1.3rem}
   .wod-btn:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+
+  .wod-clock{margin-bottom:.6rem;max-width:660px}
+  .wod-clock a{font-family:var(--font-condensed);font-size:.95rem;font-weight:700;letter-spacing:.06em;color:var(--orange);text-decoration:underline;text-underline-offset:3px}
+  .wod-clock a:hover{text-decoration-thickness:2px}
 
   /* the cheeky side effects line under the card */
   .wod-note{font-size:.78rem;color:var(--text3);font-family:var(--font-condensed);letter-spacing:.05em;max-width:660px}

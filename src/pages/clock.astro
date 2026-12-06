@@ -81,7 +81,10 @@ import logoOnDark from '../assets/logo/logo-on-dark.png';
       <div class="clock-actions">
         <button class="clock-btn go" id="clockStart" type="button">▶ Start</button>
         <button class="clock-btn" id="clockReset" type="button">↺ Reset</button>
+        <button class="clock-btn" id="clockFull" type="button">Full screen</button>
       </div>
+      {/* only on screens with a mouse, phones have no keyboard to use */}
+      <p class="clock-keys">Keys: <kbd>Space</kbd> start or pause, <kbd>R</kbd> reset, <kbd>F</kbd> full screen</p>
     </div>
 
     <noscript>
@@ -97,7 +100,7 @@ import logoOnDark from '../assets/logo/logo-on-dark.png';
 
 <style>
   /* always dark, whatever the site theme: white and orange on a darkened photo */
-  .clock{position:relative;isolation:isolate;overflow:hidden;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;color:#fff;background:#0b0b0b}
+  .clock{position:relative;isolation:isolate;overflow:hidden;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;grid-template-columns:minmax(0,1fr);color:#fff;background:#0b0b0b}
 
   /* the photo, darkened so the digits stand out from across the room, with the slash
      lines from the theme on top */
@@ -150,17 +153,28 @@ import logoOnDark from '../assets/logo/logo-on-dark.png';
   .clock-settings :global(.step-name){font-family:var(--font-condensed);font-size:.72rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6)}
   .clock-settings :global(.step-value){font-family:var(--font-condensed);font-size:1.2rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 
-  .clock-actions{display:flex;gap:.75rem}
-  .clock-btn{font-family:var(--font-condensed);font-size:1.15rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.3);border-radius:3px;padding:.85rem 1.8rem;cursor:pointer;transition:border-color .2s,transform .15s}
+  .clock-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:.75rem}
+  .clock-btn{white-space:nowrap;font-family:var(--font-condensed);font-size:1.15rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.3);border-radius:3px;padding:.85rem 1.8rem;cursor:pointer;transition:border-color .2s,transform .15s}
   .clock-btn:hover{border-color:var(--orange);transform:translateY(-2px)}
   .clock-btn.go{background:var(--orange);border-color:var(--orange);min-width:11rem;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%)}
   .clock-btn.go:hover{background:#c45e0e}
 
   .clock-kind:focus-visible,.clock-settings :global(.step-btn:focus-visible),.clock-btn:focus-visible,.clock-logo:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
+  /* the keys hint under the buttons, for the laptop at the box */
+  .clock-keys{display:none;width:100%;text-align:center;font-family:var(--font-condensed);font-size:.85rem;letter-spacing:.08em;color:rgba(255,255,255,.55)}
+  .clock-keys kbd{font-family:inherit;font-weight:700;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:3px;padding:0 .35em}
+  @media (hover:hover) and (pointer:fine){.clock-keys{display:block}}
+
+  /* while it runs and nobody touches anything, the buttons fade away and only the logo and
+     the clock stay. they keep their space, so the digits don't move */
+  .clock-kinds,.clock-controls{transition:opacity .4s}
+  .clock.quiet .clock-kinds,.clock.quiet .clock-controls{opacity:0;pointer-events:none}
+  .clock.quiet{cursor:none}
+
   .clock-noscript{text-align:center;padding:0 1rem 2rem;font-family:var(--font-condensed);font-size:1.1rem}
 
   @media (prefers-reduced-motion:reduce){
-    .clock-photo,.clock-digits,.clock-btn{transition:none}
+    .clock-photo,.clock-digits,.clock-btn,.clock-kinds,.clock-controls{transition:none}
   }
 </style>

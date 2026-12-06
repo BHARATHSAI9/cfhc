@@ -1,10 +1,16 @@
 // the big gym clock at /clock, made for the tv at the box. pick the workout type, set it
 // up, hit start: 10 seconds to get ready, then it runs with beeps. like the wod timer,
 // time comes from the real clock, not from counting ticks, so it never drifts.
+// made to be left alone on a screen: the buttons fade away while it runs, it works from
+// the keyboard (space, r, f), and it remembers the last setup for next time.
 import { byId } from './dom';
 import { clockText, wakeSound, beep, keepScreenOn } from './timer-kit';
 
 const GET_READY = 10_000;
+// how long the buttons stay up once nobody is moving the mouse or touching anything
+const QUIET_AFTER = 3000;
+// where the last setup is kept in the browser
+const SAVED_SETUP = 'cfhc-clock-setup';
 const SECOND = 1000;
 const MINUTE = 60_000;
 
@@ -146,6 +152,7 @@ const roundLine = byId('clockRound');
 const settingsBox = byId('clockSettings');
 const startBtn = byId<HTMLButtonElement>('clockStart');
 const resetBtn = byId<HTMLButtonElement>('clockReset');
+const fullBtn = byId<HTMLButtonElement>('clockFull');
 const kindBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-kind]')];
 
 let kind: Kind = 'fortime';
@@ -235,6 +242,7 @@ function finish(last: Frame) {
   startBtn.textContent = '▶ Go again';
   keepScreenOn(false);
   updateSettings();
+  wake();
 }
 
 function stopTicking() {
@@ -255,6 +263,7 @@ function start() {
   startBtn.textContent = '❚❚ Pause';
   keepScreenOn(true);
   updateSettings();
+  wake();
   tick();
   ticker = window.setInterval(tick, 100);
 }
@@ -266,6 +275,7 @@ function pause() {
   stopTicking();
   startBtn.textContent = '▶ Resume';
   keepScreenOn(false);
+  wake();
   tick();
 }
 
@@ -284,6 +294,7 @@ function reset() {
   startBtn.textContent = '▶ Start';
   keepScreenOn(false);
   updateSettings();
+  wake();
 }
 
 // the settings for the chosen type: a minus, the value and a plus for each one
@@ -299,6 +310,7 @@ function buildSettings() {
       btn.setAttribute('aria-label', `${name} ${field.name.toLowerCase()}`);
       btn.addEventListener('click', () => {
         values[kind][field.key] = stepped(field, values[kind][field.key], dir);
+        saveSetup();
         reset();
       });
       return btn;
@@ -339,15 +351,85 @@ function updateSettings() {
   }
 }
 
+// the last type and settings used, kept in this browser so the box's laptop opens the
+// clock ready to go tomorrow. anything odd in there (an old version, a hand edit) is skipped
+function loadSetup() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SAVED_SETUP) ?? 'null');
+    if (!saved || !Object.hasOwn(KINDS, saved.kind)) return;
+    kind = saved.kind;
+    for (const [k, setup] of Object.entries(KINDS) as [Kind, KindSetup][]) {
+      for (const field of setup.fields) {
+        const v = saved.values?.[k]?.[field.key];
+        if (Number.isInteger(v) && v >= field.least && v <= field.most) values[k][field.key] = v;
+      }
+    }
+  } catch {
+    // storage blocked or the saved setup isn't readable. the clock just starts fresh
+  }
+}
+function saveSetup() {
+  try {
+    localStorage.setItem(SAVED_SETUP, JSON.stringify({ kind, values }));
+  } catch {
+    // storage blocked, nothing to remember with
+  }
+}
+
+// while the clock runs, the buttons (and the mouse pointer) fade away after a few quiet
+// seconds, leaving just the clock. any mouse move, tap, key or tab brings them back
+let quietTimer: number | undefined;
+function wake() {
+  root.classList.remove('quiet');
+  window.clearTimeout(quietTimer);
+  if (state === 'running') quietTimer = window.setTimeout(() => root.classList.add('quiet'), QUIET_AFTER);
+}
+for (const event of ['pointermove', 'pointerdown', 'keydown', 'focusin']) document.addEventListener(event, wake);
+
+// full screen hides the browser's own bars. iphones can't do it for a page, so the
+// button only shows where it works
+const canFullscreen = document.fullscreenEnabled;
+fullBtn.hidden = !canFullscreen;
+function toggleFullscreen() {
+  if (!canFullscreen) return;
+  const change = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  change.catch(() => {});
+}
+document.addEventListener('fullscreenchange', () => {
+  fullBtn.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
+});
+
+// space starts and pauses, r resets, f goes full screen. ctrl, cmd and alt are left alone so
+// shortcuts like cmd+r still refresh
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === ' ') {
+    // stops the page scrolling, and stops space pressing whatever button was clicked last
+    e.preventDefault();
+    if (!e.repeat) (state === 'running' ? pause() : start());
+  } else if (!e.repeat && (e.key === 'r' || e.key === 'R')) {
+    reset();
+  } else if (!e.repeat && (e.key === 'f' || e.key === 'F')) {
+    toggleFullscreen();
+  }
+});
+// a focused button presses itself when space comes back up, so that's stopped too
+document.addEventListener('keyup', (e) => {
+  if (e.key === ' ') e.preventDefault();
+});
+
 kindBtns.forEach((btn) =>
   btn.addEventListener('click', () => {
     kind = btn.dataset.kind as Kind;
+    saveSetup();
     buildSettings();
     reset();
   }),
 );
 startBtn.addEventListener('click', () => (state === 'running' ? pause() : start()));
 resetBtn.addEventListener('click', reset);
+fullBtn.addEventListener('click', toggleFullscreen);
 
+loadSetup();
 buildSettings();
 reset();
