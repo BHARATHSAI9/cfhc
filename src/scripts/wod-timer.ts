@@ -4,10 +4,13 @@
 // even if the phone puts the page to sleep for a bit. the beeps, the screen staying on
 // and the time text come from timer-kit.ts, shared with the gym clock.
 import { byId } from './dom';
-import { clockText, wakeSound, beep, keepScreenOn } from './timer-kit';
+import { clockText, wakeSound, play, setVolume, keepScreenOn } from './timer-kit';
 import type { WodTimer } from '../data/wods';
 
 const GET_READY = 3000;
+
+// a bit softer than the gym clock's normal, this one plays from phones, not across a gym
+setVolume(0.35);
 
 type State = 'idle' | 'running' | 'paused' | 'done';
 
@@ -44,7 +47,7 @@ function finish(text: string) {
   banked = 0;
   setLabel(text);
   startBtn.textContent = '▶ Go again';
-  beep(880, 0.8);
+  play('end');
   keepScreenOn(false);
 }
 
@@ -58,7 +61,7 @@ function tick() {
     setLabel('Get ready');
     if (state === 'running' && secondsLeft !== lastReadySecond) {
       lastReadySecond = secondsLeft;
-      beep(520);
+      play('count');
     }
     return;
   }
@@ -71,9 +74,9 @@ function tick() {
     clock.textContent = '0:00';
     return finish(`Time! All ${timer.minutes} minutes done`);
   }
-  // a long high beep on go, and on every new emom minute
+  // the go beep on go, and on every new emom minute
   if (state === 'running' && minute !== lastMinute) {
-    if (lastMinute === 0 || timer.kind === 'emom') beep(880, 0.4);
+    if (lastMinute === 0 || timer.kind === 'emom') play('go');
     lastMinute = minute;
   }
 

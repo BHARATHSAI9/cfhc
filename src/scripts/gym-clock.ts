@@ -4,13 +4,17 @@
 // made to be left alone on a screen: the buttons fade away while it runs, it works from
 // the keyboard (space, r, f), and it remembers the last setup for next time.
 import { byId } from './dom';
-import { clockText, wakeSound, beep, keepScreenOn } from './timer-kit';
+import { clockText, wakeSound, play, setVolume, keepScreenOn } from './timer-kit';
 
 const GET_READY = 10_000;
 // how long the buttons stay up once nobody is moving the mouse or touching anything
 const QUIET_AFTER = 3000;
 // where the last setup is kept in the browser
 const SAVED_SETUP = 'cfhc-clock-setup';
+// the three sound levels. normal is what we picked on the sound test, loud is as loud as
+// it goes without distorting
+const VOLUMES = { quiet: 0.3, normal: 0.55, loud: 0.95 };
+type Loudness = keyof typeof VOLUMES;
 const SECOND = 1000;
 const MINUTE = 60_000;
 
@@ -153,9 +157,12 @@ const settingsBox = byId('clockSettings');
 const startBtn = byId<HTMLButtonElement>('clockStart');
 const resetBtn = byId<HTMLButtonElement>('clockReset');
 const fullBtn = byId<HTMLButtonElement>('clockFull');
+const testBtn = byId<HTMLButtonElement>('clockTest');
+const volumeBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-volume]')];
 const kindBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-kind]')];
 
 let kind: Kind = 'fortime';
+let loudness: Loudness = 'normal';
 // every type keeps its own settings, so switching back and forth doesn't lose them
 const values = Object.fromEntries(
   Object.entries(KINDS).map(([k, setup]) => [k, Object.fromEntries(setup.fields.map((f) => [f.key, f.start]))]),
@@ -197,7 +204,7 @@ function countdownBeeps(left: number) {
   const count = Math.ceil(left / 1000);
   if (count >= 1 && count <= 3 && count !== lastCount) {
     lastCount = count;
-    beep(520, 0.15, 0.5);
+    play('count');
   }
 }
 
@@ -217,11 +224,11 @@ function tick() {
 
   const now = KINDS[kind].frame(ms - GET_READY, values[kind]);
   if (now.done) return finish(now);
-  // a long high beep when work starts, a lower one when rest starts
+  // the go beep when work starts, two low beeps when rest starts
   if (running && now.segment !== lastSegment) {
     lastSegment = now.segment;
     lastCount = 0;
-    beep(now.phase === 'work' ? 880 : 440, 0.6, 0.5);
+    play(now.phase === 'work' ? 'go' : 'rest');
   }
   root.dataset.phase = now.phase;
   showDigits(clockText(now.show, now.down));
@@ -238,7 +245,7 @@ function finish(last: Frame) {
   showDigits(clockText(last.show, last.down));
   setText(label, last.done ?? 'Time!');
   setText(roundLine, last.round ?? '');
-  beep(880, 1, 0.5);
+  play('end');
   startBtn.textContent = '▶ Go again';
   keepScreenOn(false);
   updateSettings();
@@ -339,6 +346,8 @@ function buildSettings() {
 // shows the current values. nothing can change mid-workout, only before it or after it ends
 function updateSettings() {
   const busy = state === 'running' || state === 'paused';
+  // the test beeps could be mistaken for the real thing mid-workout
+  testBtn.disabled = busy;
   kindBtns.forEach((btn) => {
     btn.disabled = busy;
     btn.setAttribute('aria-pressed', String(btn.dataset.kind === kind));
@@ -356,6 +365,7 @@ function updateSettings() {
 function loadSetup() {
   try {
     const saved = JSON.parse(localStorage.getItem(SAVED_SETUP) ?? 'null');
+    if (saved && Object.hasOwn(VOLUMES, saved.loudness)) loudness = saved.loudness;
     if (!saved || !Object.hasOwn(KINDS, saved.kind)) return;
     kind = saved.kind;
     for (const [k, setup] of Object.entries(KINDS) as [Kind, KindSetup][]) {
@@ -370,11 +380,35 @@ function loadSetup() {
 }
 function saveSetup() {
   try {
-    localStorage.setItem(SAVED_SETUP, JSON.stringify({ kind, values }));
+    localStorage.setItem(SAVED_SETUP, JSON.stringify({ kind, values, loudness }));
   } catch {
     // storage blocked, nothing to remember with
   }
 }
+
+// the sound level buttons. picking one before a workout plays a beep at the new level.
+// it can change mid-workout too, but then quietly, so nobody takes it for the real beep
+function setLoudness(next: Loudness) {
+  loudness = next;
+  setVolume(VOLUMES[next]);
+  volumeBtns.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.volume === next)));
+}
+volumeBtns.forEach((btn) =>
+  btn.addEventListener('click', () => {
+    setLoudness(btn.dataset.volume as Loudness);
+    saveSetup();
+    if (state !== 'running' && state !== 'paused') {
+      wakeSound();
+      play('go');
+    }
+  }),
+);
+// test sound plays a quick 3-2-1 and go, so the coach can set the volume before class
+testBtn.addEventListener('click', () => {
+  wakeSound();
+  [0, 0.7, 1.4].forEach((after) => play('count', after));
+  play('go', 2.1);
+});
 
 // while the clock runs, the buttons (and the mouse pointer) fade away after a few quiet
 // seconds, leaving just the clock. any mouse move, tap, key or tab brings them back
@@ -431,5 +465,6 @@ resetBtn.addEventListener('click', reset);
 fullBtn.addEventListener('click', toggleFullscreen);
 
 loadSetup();
+setLoudness(loudness);
 buildSettings();
 reset();

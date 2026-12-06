@@ -83,6 +83,13 @@ import logoOnDark from '../assets/logo/logo-on-dark.png';
         <button class="clock-btn" id="clockReset" type="button">↺ Reset</button>
         <button class="clock-btn" id="clockFull" type="button">Full screen</button>
       </div>
+      <div class="clock-sound" role="group" aria-label="Sound">
+        <span class="sound-name">Sound</span>
+        <button class="sound-btn" type="button" data-volume="quiet" aria-pressed="false">Quiet</button>
+        <button class="sound-btn" type="button" data-volume="normal" aria-pressed="true">Normal</button>
+        <button class="sound-btn" type="button" data-volume="loud" aria-pressed="false">Loud</button>
+        <button class="sound-btn sound-test" id="clockTest" type="button">🔊 Test sound</button>
+      </div>
       {/* only on screens with a mouse, phones have no keyboard to use */}
       <p class="clock-keys">Keys: <kbd>Space</kbd> start or pause, <kbd>R</kbd> reset, <kbd>F</kbd> full screen</p>
     </div>
@@ -161,6 +168,16 @@ import logoOnDark from '../assets/logo/logo-on-dark.png';
 
   .clock-kind:focus-visible,.clock-settings :global(.step-btn:focus-visible),.clock-btn:focus-visible,.clock-logo:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
+  /* how loud the beeps are, and a button to hear them before class */
+  .clock-sound{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.4rem}
+  .sound-name{font-family:var(--font-condensed);font-size:.75rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-right:.2rem}
+  .sound-btn{font-family:var(--font-condensed);font-size:.9rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.25);border-radius:3px;padding:.45rem .8rem;cursor:pointer;white-space:nowrap}
+  .sound-btn:hover{border-color:var(--orange)}
+  .sound-btn[aria-pressed="true"]{background:#fff;border-color:#fff;color:#111}
+  .sound-test{margin-left:.4rem}
+  .sound-btn:disabled{opacity:.4;cursor:default}
+  .sound-btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
   /* the keys hint under the buttons, for the laptop at the box */
   .clock-keys{display:none;width:100%;text-align:center;font-family:var(--font-condensed);font-size:.85rem;letter-spacing:.08em;color:rgba(255,255,255,.55)}
   .clock-keys kbd{font-family:inherit;font-weight:700;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:3px;padding:0 .35em}
@@ -173,6 +190,22 @@ import logoOnDark from '../assets/logo/logo-on-dark.png';
   .clock.quiet{cursor:none}
 
   .clock-noscript{text-align:center;padding:0 1rem 2rem;font-family:var(--font-condensed);font-size:1.1rem}
+
+  /* phones: everything a little smaller and closer together, so even three settings fit
+     on the screen without scrolling. the tv is what this page is really for */
+  @media (max-width:600px){
+    .clock-top{padding:.9rem 1rem;gap:.75rem}
+    .clock-logo img{height:34px}
+    .clock-kind{font-size:.85rem;padding:.45rem .75rem}
+    .clock-controls{gap:.6rem;padding:.75rem 1rem 1.1rem}
+    .clock-settings{gap:.45rem}
+    .clock-settings :global(.step-btn){width:2.7rem;height:2.7rem;font-size:1.4rem}
+    .clock-settings :global(.step-middle){min-width:4.75rem}
+    .clock-settings :global(.step-value){font-size:1.05rem}
+    .clock-btn{font-size:1rem;padding:.7rem 1.15rem}
+    .clock-btn.go{min-width:8.5rem}
+    .sound-btn{font-size:.8rem;padding:.4rem .6rem}
+  }
 
   @media (prefers-reduced-motion:reduce){
     .clock-photo,.clock-digits,.clock-btn,.clock-kinds,.clock-controls{transition:none}
