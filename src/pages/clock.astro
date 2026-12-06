@@ -1,19 +1,33 @@
 ---
 // the gym clock, made for the tv at the box (a laptop plugged into the screen) but it works
 // on any phone too. a random photo from our collection sits behind big digits, a new one
-// on every refresh and never the same twice in a row. the clock itself is run by
-// src/scripts/gym-clock.ts.
+// on every refresh and never the same twice in a row. it opens as a plain clock showing
+// indian time and the next class, and the workout timers are one click away. the clock
+// itself is run by src/scripts/gym-clock.ts.
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { photos } from '../data/gallery';
+import { cards, formatTime } from '../data/schedule';
 import logoOnDark from '../assets/logo/logo-on-dark.png';
+
+// each day's classes, sunday first, for the "next class" line. they come from
+// src/data/schedule.json, so the clock always matches the schedule on the website
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const week = DAYS.map((day) => {
+  const card = cards.find((c) => (c.days as string[]).includes(day));
+  if (!card || !('groups' in card)) return [];
+  return card.groups
+    .flatMap((group) => group.classes)
+    .map((c) => ({ time: c.time, at: formatTime(c.time), name: c.name }))
+    .sort((a, b) => a.time.localeCompare(b.time));
+});
 ---
 
 <BaseLayout
   title="Gym Clock · CrossFit HITEC City"
-  description="The CrossFit HITEC City workout clock. For Time, AMRAP, EMOM, Tabata and intervals, with a 10 second countdown and beeps, made for the big screen at the box."
+  description="The CrossFit HITEC City gym clock. The time and the next class between sessions, and For Time, AMRAP, EMOM, Tabata and interval timers with beeps, made for the big screen at the box."
 >
-  <main class="clock" id="clock" data-state="idle" data-phase="idle">
+  <main class="clock" id="clock" data-state="idle" data-phase="clock" data-mode="clock" data-week={JSON.stringify(week)}>
     <div class="clock-bg" aria-hidden="true">
       {/* every photo is here, all hidden, and the script below shows the one it picks.
           hidden lazy photos are never downloaded, so only the chosen one costs anything */}
@@ -61,7 +75,8 @@ import logoOnDark from '../assets/logo/logo-on-dark.png';
         <Image src={logoOnDark} alt="CrossFit HITEC City" height={40} densities={[1, 2]} loading="eager" />
       </a>
       <div class="clock-kinds" role="group" aria-label="Workout type">
-        <button class="clock-kind" type="button" data-kind="fortime" aria-pressed="true">For Time</button>
+        <button class="clock-kind" type="button" data-kind="clock" aria-pressed="true">Clock</button>
+        <button class="clock-kind" type="button" data-kind="fortime" aria-pressed="false">For Time</button>
         <button class="clock-kind" type="button" data-kind="amrap" aria-pressed="false">AMRAP</button>
         <button class="clock-kind" type="button" data-kind="emom" aria-pressed="false">EMOM</button>
         <button class="clock-kind" type="button" data-kind="tabata" aria-pressed="false">Tabata</button>
@@ -70,8 +85,11 @@ import logoOnDark from '../assets/logo/logo-on-dark.png';
     </header>
 
     <div class="clock-face">
-      <p class="clock-label" id="clockLabel" aria-live="polite">For time</p>
-      <div class="clock-digits" id="clockDigits" role="timer">0:00</div>
+      {/* filled in by the script straight away. the space keeps the height so nothing jumps */}
+      {/* shows the day before a holiday marked on this clock, and on the day itself */}
+      <p class="clock-holiday" id="clockHoliday" hidden></p>
+      <p class="clock-label" id="clockLabel" aria-live="polite">&nbsp;</p>
+      <div class="clock-digits" id="clockDigits" role="timer">&nbsp;</div>
       <p class="clock-round" id="clockRound"></p>
     </div>
 
@@ -82,6 +100,7 @@ import logoOnDark from '../assets/logo/logo-on-dark.png';
         <button class="clock-btn go" id="clockStart" type="button">▶ Start</button>
         <button class="clock-btn" id="clockReset" type="button">↺ Reset</button>
         <button class="clock-btn" id="clockFull" type="button">Full screen</button>
+        <button class="clock-btn" id="clockHolidayBtn" type="button">🎉 Holiday</button>
       </div>
       <div class="clock-sound" role="group" aria-label="Sound">
         <span class="sound-name">Sound</span>
@@ -91,8 +110,29 @@ import logoOnDark from '../assets/logo/logo-on-dark.png';
         <button class="sound-btn sound-test" id="clockTest" type="button">🔊 Test sound</button>
       </div>
       {/* only on screens with a mouse, phones have no keyboard to use */}
-      <p class="clock-keys">Keys: <kbd>Space</kbd> start or pause, <kbd>R</kbd> reset, <kbd>F</kbd> full screen</p>
+      <p class="clock-keys">Keys: <span class="keys-workout"><kbd>Space</kbd> start or pause, <kbd>R</kbd> reset, </span><kbd>F</kbd> full screen</p>
     </div>
+
+    {/* the holiday box. a form inside a dialog closes it with the pressed button's value,
+        which the script reads. escape closes it as a cancel */}
+    <dialog class="holiday-box" id="holidayDialog" aria-labelledby="holidayTitle">
+      <form method="dialog">
+        <h2 class="holiday-title" id="holidayTitle">Mark tomorrow as a holiday</h2>
+        <p class="holiday-day" id="holidayDay"></p>
+        <label class="holiday-label" for="holidayOccasion">Occasion (optional)</label>
+        <input class="holiday-input" id="holidayOccasion" maxlength="40" autocomplete="off" placeholder="Like Diwali">
+        <p class="holiday-help">The clock shows the box as closed and skips that day's classes. It's saved on this screen only, and clears itself after the day.</p>
+        <div class="holiday-actions">
+          <button class="clock-btn go" type="submit" value="save">Save</button>
+          <button class="clock-btn" type="submit" value="remove" id="holidayRemove">Remove</button>
+          <button class="clock-btn" type="submit" value="cancel">Cancel</button>
+        </div>
+        <p class="holiday-today" id="holidayToday" hidden>
+          <span id="holidayTodayText"></span>
+          <button class="holiday-link" type="submit" value="remove-today">Remove today's holiday</button>
+        </p>
+      </form>
+    </dialog>
 
     <noscript>
       <p class="clock-noscript">The clock needs JavaScript. Turn it on in your browser and refresh.</p>
@@ -140,6 +180,45 @@ import logoOnDark from '../assets/logo/logo-on-dark.png';
   /* every digit gets the same width, so 1:11 and 0:00 take the same room */
   .clock-digits :global(.num){display:inline-block;width:.42em;text-align:center}
   .clock-digits :global(.colon){display:inline-block;width:.22em;text-align:center}
+  /* the small AM / PM after the time, lined up with the top of the digits */
+  /* the clock's small AM / PM with the seconds under it, lined up with the top of the digits */
+  .clock-digits :global(.clock-side){align-self:flex-start;display:flex;flex-direction:column;align-items:flex-start;margin:.12em 0 0 .06em}
+  .clock-digits :global(.ampm){font-family:var(--font-condensed);font-size:.2em;font-weight:700;letter-spacing:.08em;line-height:1;color:rgba(255,255,255,.85)}
+  .clock-digits :global(.secs){display:flex;font-size:.3em;line-height:.95;margin-top:.15em;color:rgba(255,255,255,.7)}
+  /* as a clock there's nothing to set or start, so only the sound and full screen buttons stay */
+  .clock[data-mode="clock"] .clock-settings,.clock[data-mode="clock"] #clockStart,.clock[data-mode="clock"] #clockReset,.clock[data-mode="clock"] .keys-workout{display:none}
+  /* and the holiday button and note only belong to the clock */
+  .clock[data-mode="workout"] #clockHolidayBtn,.clock[data-mode="workout"] .clock-holiday{display:none}
+
+  /* as a clock the seconds take a little more room, so on phones it's a touch smaller. on
+     tvs and laptops the height cap decides the size, so nothing changes there */
+  .clock[data-mode="clock"] .clock-digits{font-size:min(38vw,60svh)}
+  /* on short laptop screens the holiday note needs a little room, the digits give it up */
+  @media (max-height:820px){
+    .clock.holiday-on .clock-digits{font-size:min(38vw,54svh)}
+  }
+
+  /* the holiday note: an orange tag above the date */
+  .clock-holiday{font-family:var(--font-condensed);font-size:clamp(1rem,2.4vw,2rem);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#fff;background:var(--orange);padding:.2em .9em;border-radius:4px;margin-bottom:.6em}
+  .clock-holiday[hidden]{display:none}
+
+  /* the holiday box, in the middle of the screen over a dimmed clock */
+  .holiday-box{margin:auto;width:min(30rem,calc(100vw - 2rem));padding:1.75rem;color:#fff;background:#141414;border:1px solid rgba(255,255,255,.18);border-top:4px solid var(--orange);border-radius:6px;cursor:auto}
+  .holiday-box::backdrop{background:rgba(0,0,0,.6)}
+  .holiday-title{font-family:var(--font-display);font-weight:400;font-size:2rem;letter-spacing:.03em;line-height:1}
+  .holiday-day{font-family:var(--font-condensed);font-size:1.1rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin:.35rem 0 1.25rem}
+  .holiday-label{display:block;font-family:var(--font-condensed);font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.65);margin-bottom:.4rem}
+  .holiday-input{width:100%;font:inherit;font-size:1.1rem;color:#fff;background:#0b0b0b;border:1px solid rgba(255,255,255,.3);border-radius:4px;padding:.65rem .8rem}
+  .holiday-input:focus{outline:none;border-color:var(--orange)}
+  .holiday-help{font-size:.9rem;line-height:1.5;color:rgba(255,255,255,.6);margin:.75rem 0 1.25rem}
+  .holiday-actions{display:flex;flex-wrap:wrap;gap:.6rem}
+  .holiday-actions .clock-btn{font-size:1rem;padding:.7rem 1.3rem}
+  .holiday-actions .clock-btn.go{min-width:0}
+  .holiday-actions [hidden]{display:none}
+  .holiday-today{margin-top:1.25rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,.12);font-size:.95rem;color:rgba(255,255,255,.75)}
+  .holiday-today[hidden]{display:none}
+  .holiday-link{font:inherit;font-weight:600;color:var(--orange);background:none;border:0;padding:0;margin-left:.3rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .holiday-box :is(button,.holiday-link):focus-visible{outline:3px solid #fff;outline-offset:3px}
   /* orange while working, white for get ready, rest and when it's over */
   .clock[data-phase="work"] .clock-digits{color:var(--orange)}
   .clock[data-state="paused"] .clock-digits{opacity:.55}

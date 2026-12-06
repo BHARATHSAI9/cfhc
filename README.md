@@ -38,8 +38,11 @@ each section of the page is its own file in `src/components`, and `src/pages/ind
 lists them in order.
 
 the gym clock for the tv at the box is its own page, `/clock`. the page is
-`src/pages/clock.astro` and the clock itself is `src/scripts/gym-clock.ts`. its background
-is any photo from `src/data/gallery.json`.
+`src/pages/clock.astro` and the clock itself is `src/scripts/gym-clock.ts`. it opens as a
+clock showing indian time and the next class (from `src/data/schedule.json`, so change class
+times there and the clock follows). its background is any photo from `src/data/gallery.json`.
+the 🎉 holiday button on the clock marks tomorrow as closed. that's saved in that browser
+only (the gym laptop), so it shows on that screen and not on the website.
 
 ## adding photos
 

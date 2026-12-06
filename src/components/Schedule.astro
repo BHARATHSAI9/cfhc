@@ -54,23 +54,8 @@ import { cards, formatTime, openHours } from '../data/schedule';
 </div>
 
 <script>
-  // the box is in hyderabad, so "now" is always indian time, whatever time zone the
-  // visitor's phone is set to
-  const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  const indiaClock = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Kolkata',
-    weekday: 'long',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  });
-
-  // today as a number (0 is sunday) and the time as "HH:MM", same as schedule.json
-  function indiaNow() {
-    const parts = indiaClock.formatToParts(new Date());
-    const part = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
-    return { day: DAYS.indexOf(part('weekday')), time: `${part('hour')}:${part('minute')}` };
-  }
+  // "now" is always indian time, whatever time zone the visitor's phone is set to
+  import { DAYS, indiaNow } from '../scripts/india-time';
 
   const cards = [...document.querySelectorAll<HTMLElement>('#schedule .sched-card')];
   const badge = document.getElementById('nextClass')!;

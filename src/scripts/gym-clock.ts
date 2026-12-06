@@ -1,16 +1,23 @@
-// the big gym clock at /clock, made for the tv at the box. pick the workout type, set it
-// up, hit start: 10 seconds to get ready, then it runs with beeps. like the wod timer,
-// time comes from the real clock, not from counting ticks, so it never drifts.
-// made to be left alone on a screen: the buttons fade away while it runs, it works from
-// the keyboard (space, r, f), and it remembers the last setup for next time.
+// the big gym clock at /clock, made for the tv at the box. between classes it's a plain
+// clock: the time in india, the date and the next class, and tomorrow can be marked as a
+// holiday right on it. pick a workout type, set it up,
+// hit start: 10 seconds to get ready, then it runs with beeps. like the wod timer, time
+// comes from the real clock, not from counting ticks, so it never drifts.
+// made to be left alone on a screen: the buttons fade away, it works from the keyboard
+// (space, r, f), it remembers the last setup, and it goes back to being a clock by itself
+// a few minutes after a workout ends.
 import { byId } from './dom';
 import { clockText, wakeSound, play, setVolume, keepScreenOn } from './timer-kit';
+import { DAYS, indiaNow, indiaDaysAhead } from './india-time';
 
 const GET_READY = 10_000;
 // how long the buttons stay up once nobody is moving the mouse or touching anything
 const QUIET_AFTER = 3000;
-// where the last setup is kept in the browser
+// how long a finished workout stays on screen (untouched) before it goes back to the clock
+const BACK_TO_CLOCK_AFTER = 3 * 60_000;
+// where the last setup and the marked holidays are kept in the browser
 const SAVED_SETUP = 'cfhc-clock-setup';
+const SAVED_HOLIDAYS = 'cfhc-clock-holidays';
 // the three sound levels. normal is what we picked on the sound test, loud is as loud as
 // it goes without distorting
 const VOLUMES = { quiet: 0.3, normal: 0.55, loud: 0.95 };
@@ -159,9 +166,19 @@ const resetBtn = byId<HTMLButtonElement>('clockReset');
 const fullBtn = byId<HTMLButtonElement>('clockFull');
 const testBtn = byId<HTMLButtonElement>('clockTest');
 const volumeBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-volume]')];
+const holidayNote = byId('clockHoliday');
+const holidayBtn = byId<HTMLButtonElement>('clockHolidayBtn');
+const holidayDialog = byId<HTMLDialogElement>('holidayDialog');
+const holidayDay = byId('holidayDay');
+const holidayOccasion = byId<HTMLInputElement>('holidayOccasion');
+const holidayRemove = byId<HTMLButtonElement>('holidayRemove');
+const holidayToday = byId('holidayToday');
+const holidayTodayText = byId('holidayTodayText');
 const kindBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-kind]')];
 
 let kind: Kind = 'fortime';
+// true while it's being a clock instead of a workout timer. it opens that way
+let showingClock = false;
 let loudness: Loudness = 'normal';
 // every type keeps its own settings, so switching back and forth doesn't lose them
 const values = Object.fromEntries(
@@ -179,18 +196,33 @@ let lastCount = 0;
 const elapsed = () => banked + (state === 'running' ? performance.now() - runningSince : 0);
 
 // each character gets its own fixed width box, so the digits don't wobble as they change
-function showDigits(text: string) {
-  if (digits.dataset.text === text) return;
-  digits.dataset.text = text;
-  digits.setAttribute('aria-label', text);
-  digits.replaceChildren(
-    ...[...text].map((ch) => {
-      const box = document.createElement('span');
-      box.className = ch === ':' ? 'colon' : 'num';
-      box.textContent = ch;
-      return box;
-    }),
-  );
+const boxes = (text: string) =>
+  [...text].map((ch) => {
+    const box = document.createElement('span');
+    box.className = ch === ':' ? 'colon' : 'num';
+    box.textContent = ch;
+    return box;
+  });
+
+// the big digits. the clock adds AM or PM and the seconds, small, to the right
+function showDigits(text: string, side?: { ampm: string; seconds: string }) {
+  const shown = side ? `${text}:${side.seconds} ${side.ampm}` : text;
+  if (digits.dataset.text === shown) return;
+  digits.dataset.text = shown;
+  digits.setAttribute('aria-label', shown);
+  digits.replaceChildren(...boxes(text));
+  if (side) {
+    const ampm = document.createElement('span');
+    ampm.className = 'ampm';
+    ampm.textContent = side.ampm;
+    const seconds = document.createElement('span');
+    seconds.className = 'secs';
+    seconds.append(...boxes(`:${side.seconds}`));
+    const small = document.createElement('span');
+    small.className = 'clock-side';
+    small.append(ampm, seconds);
+    digits.append(small);
+  }
   // past an hour the time gets longer, so the digits shrink to fit
   root.classList.toggle('long', text.length > 5);
 }
@@ -350,7 +382,7 @@ function updateSettings() {
   testBtn.disabled = busy;
   kindBtns.forEach((btn) => {
     btn.disabled = busy;
-    btn.setAttribute('aria-pressed', String(btn.dataset.kind === kind));
+    btn.setAttribute('aria-pressed', String(btn.dataset.kind === (showingClock ? 'clock' : kind)));
   });
   for (const { field, value, fewer, more } of steppers) {
     const v = values[kind][field.key];
@@ -410,13 +442,106 @@ testBtn.addEventListener('click', () => {
   play('go', 2.1);
 });
 
-// while the clock runs, the buttons (and the mouse pointer) fade away after a few quiet
-// seconds, leaving just the clock. any mouse move, tap, key or tab brings them back
+// the clock between classes. the classes for each day (sunday first) come from
+// schedule.json, put on the page when the site builds
+type Class = { time: string; at: string; name?: string };
+const week: Class[][] = JSON.parse(root.dataset.week ?? '[]');
+let clockTicker: number | undefined;
+
+// holidays marked on this clock, like [{ date: "2026-12-08", occasion: "Diwali" }]. kept in
+// this browser only, so they show on this screen and nowhere else. days gone by are dropped
+type Holiday = { date: string; occasion: string };
+let holidays: Holiday[] = [];
+function loadHolidays() {
+  const today = indiaNow().iso;
+  try {
+    const saved = JSON.parse(localStorage.getItem(SAVED_HOLIDAYS) ?? '[]');
+    holidays = (Array.isArray(saved) ? saved : [])
+      .filter((h) => /^\d{4}-\d{2}-\d{2}$/.test(h?.date) && h.date >= today && typeof h.occasion === 'string')
+      .map((h) => ({ date: h.date, occasion: h.occasion.slice(0, 40) }));
+    // tidy away the ones that have passed
+    if (holidays.length !== saved.length) saveHolidays();
+  } catch {
+    holidays = [];
+  }
+}
+function saveHolidays() {
+  try {
+    localStorage.setItem(SAVED_HOLIDAYS, JSON.stringify(holidays));
+  } catch {
+    // storage blocked. the holiday still shows until the page is closed
+  }
+}
+const holidayOn = (iso: string) => holidays.find((h) => h.date === iso);
+const closedFor = (h: Holiday) => (h.occasion ? `for ${h.occasion}` : 'for a holiday');
+
+// the first class that hasn't started yet, looking through today and the coming week.
+// days marked as holidays are skipped
+function nextClass(now: ReturnType<typeof indiaNow>) {
+  for (let ahead = 0; ahead <= 7; ahead++) {
+    if (holidayOn(indiaDaysAhead(ahead).iso)) continue;
+    const day = (now.day + ahead) % 7;
+    const next = (week[day] ?? []).find((c) => ahead > 0 || c.time > now.time);
+    if (!next) continue;
+    const when = ahead === 0 ? '' : ahead === 1 ? 'tomorrow ' : `${DAYS[day]} `;
+    if (!next.name) return `Next class ${when}at ${next.at}`;
+    return ahead === 0 ? `Next: ${next.name} at ${next.at}` : `Next: ${next.name}, ${when}at ${next.at}`;
+  }
+  return '';
+}
+
+function showTime() {
+  const now = indiaNow();
+  showDigits(`${now.hour % 12 || 12}:${String(now.minute).padStart(2, '0')}`, {
+    ampm: now.hour < 12 ? 'AM' : 'PM',
+    seconds: String(now.second).padStart(2, '0'),
+  });
+  setText(label, now.date);
+  setText(roundLine, nextClass(now));
+  // the orange note above the date, the day before a holiday and on the day itself
+  const today = holidayOn(now.iso);
+  const tomorrow = holidayOn(indiaDaysAhead(1).iso);
+  const note = today ? `🎉 Closed today ${closedFor(today)}` : tomorrow ? `🎉 Closed tomorrow ${closedFor(tomorrow)}` : '';
+  setText(holidayNote, note);
+  holidayNote.hidden = !note;
+  root.classList.toggle('holiday-on', !!note);
+}
+
+function showClock() {
+  stopTicking();
+  showingClock = true;
+  state = 'idle';
+  root.dataset.state = state;
+  root.dataset.mode = 'clock';
+  root.dataset.phase = 'clock';
+  showTime();
+  window.clearInterval(clockTicker);
+  // four times a second, so the seconds tick over right on time
+  clockTicker = window.setInterval(showTime, 250);
+  // a clock on the gym tv should never let the laptop's screen go to sleep
+  keepScreenOn(true);
+  updateSettings();
+  wake();
+}
+
+function leaveClock() {
+  showingClock = false;
+  window.clearInterval(clockTicker);
+  root.dataset.mode = 'workout';
+}
+
+// while the clock runs (or it's showing the time), the buttons and the mouse pointer fade
+// away after a few quiet seconds. any mouse move, tap, key or tab brings them back.
+// and once a workout is over and nobody has touched anything for a few minutes, it goes
+// back to the clock, so the tv doesn't sit on "Time!" for the rest of the day
 let quietTimer: number | undefined;
+let backTimer: number | undefined;
 function wake() {
   root.classList.remove('quiet');
   window.clearTimeout(quietTimer);
-  if (state === 'running') quietTimer = window.setTimeout(() => root.classList.add('quiet'), QUIET_AFTER);
+  if ((state === 'running' || showingClock) && !holidayDialog.open) quietTimer = window.setTimeout(() => root.classList.add('quiet'), QUIET_AFTER);
+  window.clearTimeout(backTimer);
+  if (state === 'done' && !showingClock) backTimer = window.setTimeout(showClock, BACK_TO_CLOCK_AFTER);
 }
 for (const event of ['pointermove', 'pointerdown', 'keydown', 'focusin']) document.addEventListener(event, wake);
 
@@ -434,14 +559,15 @@ document.addEventListener('fullscreenchange', () => {
 });
 
 // space starts and pauses, r resets, f goes full screen. ctrl, cmd and alt are left alone so
-// shortcuts like cmd+r still refresh
+// shortcuts like cmd+r still refresh. the clock has nothing to start or reset
 document.addEventListener('keydown', (e) => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  // typing in the holiday box is just typing
+  if (e.ctrlKey || e.metaKey || e.altKey || holidayDialog.open) return;
   if (e.key === ' ') {
     // stops the page scrolling, and stops space pressing whatever button was clicked last
     e.preventDefault();
-    if (!e.repeat) (state === 'running' ? pause() : start());
-  } else if (!e.repeat && (e.key === 'r' || e.key === 'R')) {
+    if (!e.repeat && !showingClock) (state === 'running' ? pause() : start());
+  } else if (!e.repeat && !showingClock && (e.key === 'r' || e.key === 'R')) {
     reset();
   } else if (!e.repeat && (e.key === 'f' || e.key === 'F')) {
     toggleFullscreen();
@@ -449,11 +575,49 @@ document.addEventListener('keydown', (e) => {
 });
 // a focused button presses itself when space comes back up, so that's stopped too
 document.addEventListener('keyup', (e) => {
-  if (e.key === ' ') e.preventDefault();
+  if (e.key === ' ' && !holidayDialog.open) e.preventDefault();
+});
+
+// the holiday box: mark tomorrow as a holiday, with an occasion if you like. it also lets
+// you take a holiday off again, tomorrow's or today's, in case one was marked by mistake
+holidayBtn.addEventListener('click', () => {
+  const tomorrow = indiaDaysAhead(1);
+  const marked = holidayOn(tomorrow.iso);
+  const today = holidayOn(indiaNow().iso);
+  holidayDay.textContent = tomorrow.date;
+  // the days this box is about, kept from now. if it's left open past midnight, save still
+  // marks the day it says on it
+  holidayDialog.dataset.tomorrow = tomorrow.iso;
+  holidayDialog.dataset.today = indiaNow().iso;
+  holidayOccasion.value = marked?.occasion ?? '';
+  holidayRemove.hidden = !marked;
+  holidayToday.hidden = !today;
+  if (today) holidayTodayText.textContent = `Today is marked as closed ${closedFor(today)}.`;
+  holidayDialog.returnValue = '';
+  holidayDialog.showModal();
+});
+// the box closes with the button that was pressed: save, remove, remove-today or cancel
+holidayDialog.addEventListener('close', () => {
+  const { tomorrow = '', today = '' } = holidayDialog.dataset;
+  const choice = holidayDialog.returnValue;
+  if (choice === 'save') {
+    holidays = [...holidays.filter((h) => h.date !== tomorrow), { date: tomorrow, occasion: holidayOccasion.value.trim().slice(0, 40) }];
+  } else if (choice === 'remove') {
+    holidays = holidays.filter((h) => h.date !== tomorrow);
+  } else if (choice === 'remove-today') {
+    holidays = holidays.filter((h) => h.date !== today);
+  }
+  if (choice && choice !== 'cancel') {
+    saveHolidays();
+    showTime();
+  }
+  wake();
 });
 
 kindBtns.forEach((btn) =>
   btn.addEventListener('click', () => {
+    if (btn.dataset.kind === 'clock') return showClock();
+    leaveClock();
     kind = btn.dataset.kind as Kind;
     saveSetup();
     buildSettings();
@@ -464,7 +628,9 @@ startBtn.addEventListener('click', () => (state === 'running' ? pause() : start(
 resetBtn.addEventListener('click', reset);
 fullBtn.addEventListener('click', toggleFullscreen);
 
+// it opens as a clock. the last workout type and its settings are ready one click away
 loadSetup();
+loadHolidays();
 setLoudness(loudness);
 buildSettings();
-reset();
+showClock();
