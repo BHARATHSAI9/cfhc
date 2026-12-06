@@ -41,8 +41,9 @@ the gym clock for the tv at the box is its own page, `/clock`. the page is
 `src/pages/clock.astro` and the clock itself is `src/scripts/gym-clock.ts`. it opens as a
 clock showing indian time and the next class (from `src/data/schedule.json`, so change class
 times there and the clock follows). its background is any photo from `src/data/gallery.json`.
-the 🎉 holiday button on the clock marks tomorrow as closed. that's saved in that browser
-only (the gym laptop), so it shows on that screen and not on the website.
+the 🎉 holiday button on the clock lists the days the box is closed. add a day or a run of
+days, and edit or delete them. that's saved in that browser only (the gym laptop), so it
+shows on that screen and not on the website.
 
 ## adding photos
 

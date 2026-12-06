@@ -113,24 +113,37 @@ const week = DAYS.map((day) => {
       <p class="clock-keys">Keys: <span class="keys-workout"><kbd>Space</kbd> start or pause, <kbd>R</kbd> reset, </span><kbd>F</kbd> full screen</p>
     </div>
 
-    {/* the holiday box. a form inside a dialog closes it with the pressed button's value,
-        which the script reads. escape closes it as a cancel */}
+    {/* the holidays box: the list of holidays coming up, and a form to add or edit one.
+        the script fills the list. escape or done closes it */}
     <dialog class="holiday-box" id="holidayDialog" aria-labelledby="holidayTitle">
-      <form method="dialog">
-        <h2 class="holiday-title" id="holidayTitle">Mark tomorrow as a holiday</h2>
-        <p class="holiday-day" id="holidayDay"></p>
-        <label class="holiday-label" for="holidayOccasion">Occasion (optional)</label>
-        <input class="holiday-input" id="holidayOccasion" maxlength="40" autocomplete="off" placeholder="Like Diwali">
-        <p class="holiday-help">The clock shows the box as closed and skips that day's classes. It's saved on this screen only, and clears itself after the day.</p>
-        <div class="holiday-actions">
-          <button class="clock-btn go" type="submit" value="save">Save</button>
-          <button class="clock-btn" type="submit" value="remove" id="holidayRemove">Remove</button>
-          <button class="clock-btn" type="submit" value="cancel">Cancel</button>
+      <div class="holiday-head">
+        <h2 class="holiday-title" id="holidayTitle">Holidays</h2>
+        <button class="clock-btn" type="button" id="holidayDone">Done</button>
+      </div>
+      <p class="holiday-help">Days the box is closed. The clock shows a note the day before and on the day, and skips those classes. Saved on this screen only.</p>
+      <ul class="holiday-list" id="holidayList"></ul>
+
+      <form class="holiday-form" id="holidayForm" novalidate>
+        <h3 class="holiday-subtitle" id="holidayFormTitle">Add a holiday</h3>
+        <div class="holiday-dates">
+          <label class="holiday-field">
+            <span class="holiday-label">From</span>
+            <input class="holiday-input" type="date" id="holidayFrom" required>
+          </label>
+          <label class="holiday-field">
+            <span class="holiday-label">To (for more than one day)</span>
+            <input class="holiday-input" type="date" id="holidayTo">
+          </label>
         </div>
-        <p class="holiday-today" id="holidayToday" hidden>
-          <span id="holidayTodayText"></span>
-          <button class="holiday-link" type="submit" value="remove-today">Remove today's holiday</button>
-        </p>
+        <label class="holiday-field">
+          <span class="holiday-label">Occasion (optional)</span>
+          <input class="holiday-input" id="holidayOccasion" maxlength="40" autocomplete="off" placeholder="Like Diwali">
+        </label>
+        <p class="holiday-error" id="holidayError" role="alert" hidden></p>
+        <div class="holiday-actions">
+          <button class="clock-btn go" type="submit" id="holidaySave">Add holiday</button>
+          <button class="clock-btn" type="button" id="holidayCancelEdit" hidden>Cancel edit</button>
+        </div>
       </form>
     </dialog>
 
@@ -202,23 +215,47 @@ const week = DAYS.map((day) => {
   .clock-holiday{font-family:var(--font-condensed);font-size:clamp(1rem,2.4vw,2rem);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#fff;background:var(--orange);padding:.2em .9em;border-radius:4px;margin-bottom:.6em}
   .clock-holiday[hidden]{display:none}
 
-  /* the holiday box, in the middle of the screen over a dimmed clock */
-  .holiday-box{margin:auto;width:min(30rem,calc(100vw - 2rem));padding:1.75rem;color:#fff;background:#141414;border:1px solid rgba(255,255,255,.18);border-top:4px solid var(--orange);border-radius:6px;cursor:auto}
+  /* the holidays box, in the middle of the screen over a dimmed clock. it scrolls if the
+     list gets long */
+  .holiday-box{margin:auto;width:min(34rem,calc(100vw - 2rem));max-height:calc(100svh - 2rem);overflow:auto;padding:1.5rem 1.75rem 1.75rem;color:#fff;background:#141414;border:1px solid rgba(255,255,255,.18);border-top:4px solid var(--orange);border-radius:6px;cursor:auto}
   .holiday-box::backdrop{background:rgba(0,0,0,.6)}
-  .holiday-title{font-family:var(--font-display);font-weight:400;font-size:2rem;letter-spacing:.03em;line-height:1}
-  .holiday-day{font-family:var(--font-condensed);font-size:1.1rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin:.35rem 0 1.25rem}
-  .holiday-label{display:block;font-family:var(--font-condensed);font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.65);margin-bottom:.4rem}
-  .holiday-input{width:100%;font:inherit;font-size:1.1rem;color:#fff;background:#0b0b0b;border:1px solid rgba(255,255,255,.3);border-radius:4px;padding:.65rem .8rem}
+  .holiday-head{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+  .holiday-head .clock-btn{font-size:.95rem;padding:.55rem 1.1rem}
+  .holiday-title{font-family:var(--font-display);font-weight:400;font-size:2.1rem;letter-spacing:.03em;line-height:1}
+  .holiday-help{font-size:.9rem;line-height:1.5;color:rgba(255,255,255,.6);margin:.6rem 0 1rem}
+
+  /* the list: when, what, edit, delete. the script makes these rows, so they need :global */
+  .holiday-list{list-style:none;border-top:1px solid rgba(255,255,255,.12);margin-bottom:1.5rem}
+  .holiday-list :global(.holiday-item){display:grid;grid-template-columns:auto 1fr auto auto;grid-template-areas:"when what edit del";align-items:baseline;gap:.25rem 1rem;padding:.7rem .5rem;border-bottom:1px solid rgba(255,255,255,.12)}
+  /* on a phone the date goes above the occasion, with edit and delete kept together on the right */
+  @media (max-width:560px){.holiday-list :global(.holiday-item){grid-template-columns:1fr auto auto;grid-template-areas:"when edit del" "what edit del";align-items:center}}
+  .holiday-list :global(.holiday-when){grid-area:when}
+  .holiday-list :global(.holiday-what){grid-area:what}
+  .holiday-list :global(.holiday-link:nth-of-type(1)){grid-area:edit}
+  .holiday-list :global(.holiday-link:nth-of-type(2)){grid-area:del}
+  .holiday-list :global(.holiday-item.is-editing){background:rgba(232,119,34,.14)}
+  .holiday-list :global(.holiday-when){font-family:var(--font-condensed);font-weight:700;font-size:1.05rem;letter-spacing:.06em;text-transform:uppercase;color:var(--orange)}
+  .holiday-list :global(.holiday-what){color:#fff;overflow-wrap:anywhere}
+  .holiday-list :global(.holiday-empty){padding:.8rem .5rem;color:rgba(255,255,255,.55);border-bottom:1px solid rgba(255,255,255,.12)}
+  .holiday-list :global(.holiday-link){font:inherit;font-size:.95rem;font-weight:600;color:var(--orange);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .holiday-list :global(.holiday-link:hover){text-decoration-thickness:2px}
+
+  /* the add / edit form */
+  .holiday-form{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:1rem 1.1rem 1.2rem}
+  .holiday-subtitle{font-family:var(--font-condensed);font-size:1rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.8rem}
+  .holiday-dates{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+  @media (max-width:480px){.holiday-dates{grid-template-columns:1fr}}
+  .holiday-field{display:block;margin-bottom:.8rem}
+  .holiday-label{display:block;font-family:var(--font-condensed);font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.65);margin-bottom:.35rem}
+  .holiday-input{width:100%;font:inherit;font-size:1.05rem;color:#fff;background:#0b0b0b;border:1px solid rgba(255,255,255,.3);border-radius:4px;padding:.6rem .75rem;color-scheme:dark}
   .holiday-input:focus{outline:none;border-color:var(--orange)}
-  .holiday-help{font-size:.9rem;line-height:1.5;color:rgba(255,255,255,.6);margin:.75rem 0 1.25rem}
+  .holiday-error{color:#ffb27a;font-weight:600;margin:-.2rem 0 .8rem}
+  .holiday-error[hidden]{display:none}
   .holiday-actions{display:flex;flex-wrap:wrap;gap:.6rem}
   .holiday-actions .clock-btn{font-size:1rem;padding:.7rem 1.3rem}
   .holiday-actions .clock-btn.go{min-width:0}
   .holiday-actions [hidden]{display:none}
-  .holiday-today{margin-top:1.25rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,.12);font-size:.95rem;color:rgba(255,255,255,.75)}
-  .holiday-today[hidden]{display:none}
-  .holiday-link{font:inherit;font-weight:600;color:var(--orange);background:none;border:0;padding:0;margin-left:.3rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-  .holiday-box :is(button,.holiday-link):focus-visible{outline:3px solid #fff;outline-offset:3px}
+  .holiday-box :global(button:focus-visible){outline:3px solid #fff;outline-offset:3px}
   /* orange while working, white for get ready, rest and when it's over */
   .clock[data-phase="work"] .clock-digits{color:var(--orange)}
   .clock[data-state="paused"] .clock-digits{opacity:.55}

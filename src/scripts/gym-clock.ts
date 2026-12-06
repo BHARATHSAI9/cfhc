@@ -1,6 +1,6 @@
 // the big gym clock at /clock, made for the tv at the box. between classes it's a plain
-// clock: the time in india, the date and the next class, and tomorrow can be marked as a
-// holiday right on it. pick a workout type, set it up,
+// clock: the time in india, the date and the next class, and holidays can be marked right
+// on it. pick a workout type, set it up,
 // hit start: 10 seconds to get ready, then it runs with beeps. like the wod timer, time
 // comes from the real clock, not from counting ticks, so it never drifts.
 // made to be left alone on a screen: the buttons fade away, it works from the keyboard
@@ -169,11 +169,16 @@ const volumeBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-volum
 const holidayNote = byId('clockHoliday');
 const holidayBtn = byId<HTMLButtonElement>('clockHolidayBtn');
 const holidayDialog = byId<HTMLDialogElement>('holidayDialog');
-const holidayDay = byId('holidayDay');
+const holidayList = byId('holidayList');
+const holidayForm = byId<HTMLFormElement>('holidayForm');
+const holidayFormTitle = byId('holidayFormTitle');
+const holidayFrom = byId<HTMLInputElement>('holidayFrom');
+const holidayTo = byId<HTMLInputElement>('holidayTo');
 const holidayOccasion = byId<HTMLInputElement>('holidayOccasion');
-const holidayRemove = byId<HTMLButtonElement>('holidayRemove');
-const holidayToday = byId('holidayToday');
-const holidayTodayText = byId('holidayTodayText');
+const holidayError = byId('holidayError');
+const holidaySave = byId<HTMLButtonElement>('holidaySave');
+const holidayCancelEdit = byId<HTMLButtonElement>('holidayCancelEdit');
+const holidayDone = byId<HTMLButtonElement>('holidayDone');
 const kindBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-kind]')];
 
 let kind: Kind = 'fortime';
@@ -448,31 +453,48 @@ type Class = { time: string; at: string; name?: string };
 const week: Class[][] = JSON.parse(root.dataset.week ?? '[]');
 let clockTicker: number | undefined;
 
-// holidays marked on this clock, like [{ date: "2026-12-08", occasion: "Diwali" }]. kept in
-// this browser only, so they show on this screen and nowhere else. days gone by are dropped
-type Holiday = { date: string; occasion: string };
+// holidays marked on this clock. each one is a day or a run of days, like
+// { id, from: "2026-11-07", to: "2026-11-09", occasion: "Diwali" }. kept in this browser only,
+// so they show on this screen and nowhere else. ones that are over get dropped
+type Holiday = { id: string; from: string; to: string; occasion: string };
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+// the longest run of days one holiday can cover
+const MOST_DAYS = 60;
 let holidays: Holiday[] = [];
+
+const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+// "2026-11-07" as a plain day count, for working out how long a run of days is
+const dayCount = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 86_400_000;
+// "2026-11-07" -> "Sat 7 Nov"
+const shortDate = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' });
+const dateWords = (iso: string) => shortDate.format(new Date(`${iso}T00:00:00Z`)).replace(',', '');
+
 function loadHolidays() {
   const today = indiaNow().iso;
   try {
     const saved = JSON.parse(localStorage.getItem(SAVED_HOLIDAYS) ?? '[]');
-    holidays = (Array.isArray(saved) ? saved : [])
-      .filter((h) => /^\d{4}-\d{2}-\d{2}$/.test(h?.date) && h.date >= today && typeof h.occasion === 'string')
-      .map((h) => ({ date: h.date, occasion: h.occasion.slice(0, 40) }));
-    // tidy away the ones that have passed
-    if (holidays.length !== saved.length) saveHolidays();
+    const list: unknown[] = Array.isArray(saved) ? saved : [];
+    holidays = list
+      .filter((h): h is Holiday => {
+        const x = h as Holiday;
+        return ISO_DATE.test(x?.from) && ISO_DATE.test(x?.to) && x.from <= x.to && x.to >= today && typeof x.occasion === 'string';
+      })
+      .map((h) => ({ id: typeof h.id === 'string' ? h.id : newId(), from: h.from, to: h.to, occasion: h.occasion.slice(0, 40) }));
+    // tidy away the ones that are over
+    if (holidays.length !== list.length) saveHolidays();
   } catch {
     holidays = [];
   }
 }
 function saveHolidays() {
+  holidays.sort((a, b) => a.from.localeCompare(b.from));
   try {
     localStorage.setItem(SAVED_HOLIDAYS, JSON.stringify(holidays));
   } catch {
-    // storage blocked. the holiday still shows until the page is closed
+    // storage blocked. the holidays still show until the page is closed
   }
 }
-const holidayOn = (iso: string) => holidays.find((h) => h.date === iso);
+const holidayOn = (iso: string) => holidays.find((h) => h.from <= iso && iso <= h.to);
 const closedFor = (h: Holiday) => (h.occasion ? `for ${h.occasion}` : 'for a holiday');
 
 // the first class that hasn't started yet, looking through today and the coming week.
@@ -578,39 +600,107 @@ document.addEventListener('keyup', (e) => {
   if (e.key === ' ' && !holidayDialog.open) e.preventDefault();
 });
 
-// the holiday box: mark tomorrow as a holiday, with an occasion if you like. it also lets
-// you take a holiday off again, tomorrow's or today's, in case one was marked by mistake
-holidayBtn.addEventListener('click', () => {
-  const tomorrow = indiaDaysAhead(1);
-  const marked = holidayOn(tomorrow.iso);
-  const today = holidayOn(indiaNow().iso);
-  holidayDay.textContent = tomorrow.date;
-  // the days this box is about, kept from now. if it's left open past midnight, save still
-  // marks the day it says on it
-  holidayDialog.dataset.tomorrow = tomorrow.iso;
-  holidayDialog.dataset.today = indiaNow().iso;
-  holidayOccasion.value = marked?.occasion ?? '';
-  holidayRemove.hidden = !marked;
-  holidayToday.hidden = !today;
-  if (today) holidayTodayText.textContent = `Today is marked as closed ${closedFor(today)}.`;
-  holidayDialog.returnValue = '';
-  holidayDialog.showModal();
+// the holidays box: every holiday coming up, each with edit and delete, and a form to add
+// one (a single day, or a run of days with "to"). it stays open after adding, so several can
+// go in one after another
+let editing: string | null = null;
+
+function showHolidayError(text: string) {
+  holidayError.textContent = text;
+  holidayError.hidden = !text;
+}
+
+// saves the holidays and draws the list again, soonest first. ones that are over go, in
+// case the screen has been on for days
+function renderHolidays() {
+  const today = indiaNow().iso;
+  holidays = holidays.filter((h) => h.to >= today);
+  saveHolidays();
+  const rows = holidays.map((h) => {
+    const row = document.createElement('li');
+    row.className = 'holiday-item';
+    row.classList.toggle('is-editing', h.id === editing);
+    const when = document.createElement('span');
+    when.className = 'holiday-when';
+    when.textContent = h.from === h.to ? dateWords(h.from) : `${dateWords(h.from)} to ${dateWords(h.to)}`;
+    const what = document.createElement('span');
+    what.className = 'holiday-what';
+    what.textContent = h.occasion || 'Holiday';
+    const button = (text: string, act: () => void) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'holiday-link';
+      btn.textContent = text;
+      btn.setAttribute('aria-label', `${text} ${what.textContent}, ${when.textContent}`);
+      btn.addEventListener('click', act);
+      return btn;
+    };
+    row.append(
+      when,
+      what,
+      button('Edit', () => openForm(h)),
+      button('Delete', () => {
+        holidays = holidays.filter((x) => x.id !== h.id);
+        if (editing === h.id) openForm();
+        else renderHolidays();
+        showTime();
+      }),
+    );
+    return row;
+  });
+  if (!rows.length) {
+    const empty = document.createElement('li');
+    empty.className = 'holiday-empty';
+    empty.textContent = 'No holidays marked yet.';
+    rows.push(empty);
+  }
+  holidayList.replaceChildren(...rows);
+}
+
+// fills the form, for a new holiday (starting tomorrow, the usual case) or to edit one
+function openForm(h?: Holiday) {
+  editing = h?.id ?? null;
+  const today = indiaNow().iso;
+  // a holiday that has already started keeps its first day when edited
+  holidayFrom.min = h && h.from < today ? h.from : today;
+  holidayTo.min = today;
+  holidayFrom.value = h?.from ?? indiaDaysAhead(1).iso;
+  holidayTo.value = h && h.to !== h.from ? h.to : '';
+  holidayOccasion.value = h?.occasion ?? '';
+  holidayFormTitle.textContent = h ? 'Edit holiday' : 'Add a holiday';
+  holidaySave.textContent = h ? 'Save changes' : 'Add holiday';
+  holidayCancelEdit.hidden = !h;
+  showHolidayError('');
+  renderHolidays();
+  if (h) holidayFrom.focus();
+}
+
+holidayForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const today = indiaNow().iso;
+  const before = holidays.find((h) => h.id === editing);
+  const from = holidayFrom.value;
+  const to = holidayTo.value || from;
+  if (!ISO_DATE.test(from)) return showHolidayError('Pick the first day the box is closed.');
+  if (from < today && from !== before?.from) return showHolidayError('That day has gone. Pick today or a day after.');
+  if (to < from) return showHolidayError('The last day is before the first day.');
+  if (dayCount(to) - dayCount(from) + 1 > MOST_DAYS) return showHolidayError(`That's more than ${MOST_DAYS} days. Pick a shorter stretch.`);
+  const entry = { id: editing ?? newId(), from, to, occasion: holidayOccasion.value.trim().slice(0, 40) };
+  holidays = [...holidays.filter((h) => h.id !== entry.id), entry];
+  openForm();
+  showTime();
+  holidayFrom.focus();
 });
-// the box closes with the button that was pressed: save, remove, remove-today or cancel
+holidayCancelEdit.addEventListener('click', () => openForm());
+holidayDone.addEventListener('click', () => holidayDialog.close());
+
+holidayBtn.addEventListener('click', () => {
+  openForm();
+  holidayDialog.showModal();
+  holidayFrom.focus();
+});
 holidayDialog.addEventListener('close', () => {
-  const { tomorrow = '', today = '' } = holidayDialog.dataset;
-  const choice = holidayDialog.returnValue;
-  if (choice === 'save') {
-    holidays = [...holidays.filter((h) => h.date !== tomorrow), { date: tomorrow, occasion: holidayOccasion.value.trim().slice(0, 40) }];
-  } else if (choice === 'remove') {
-    holidays = holidays.filter((h) => h.date !== tomorrow);
-  } else if (choice === 'remove-today') {
-    holidays = holidays.filter((h) => h.date !== today);
-  }
-  if (choice && choice !== 'cancel') {
-    saveHolidays();
-    showTime();
-  }
+  editing = null;
   wake();
 });
 
