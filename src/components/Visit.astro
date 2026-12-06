@@ -1,7 +1,8 @@
 ---
-// visit us: where the box is, when it's open, how to reach us, and a map that only loads
-// from google when someone taps it (so nobody downloads google maps just by scrolling
-// past). then the free trial box, and a line for coaches who want to work here.
+// visit us: where the box is, when it's open, how to reach us, and a google map. the map
+// is lazy, so the browser only fetches it once someone scrolls close to it, and people
+// who never get this far don't download it. then the free trial box, and a line for
+// coaches who want to work here.
 // the hours come from src/data/schedule.json, same as the schedule section.
 import { hours, formatTime } from '../data/schedule';
 
@@ -54,13 +55,15 @@ const INSTAGRAM = 'https://instagram.com/crossfithiteccity';
       <a class="btn-primary" href={PLACE} target="_blank" rel="noopener">📍 Get directions</a>
     </div>
 
-    {/* without javascript this is just a link to the place on google maps */}
-    <div class="visit-map" id="visitMap" data-embed={MAP_EMBED}>
-      <a class="map-cover" id="mapCover" href={PLACE} target="_blank" rel="noopener">
-        <span class="map-pin" aria-hidden="true">📍</span>
-        <span class="map-cta">Show the map</span>
-        <span class="map-note">Loads Google Maps</span>
-      </a>
+    <div class="visit-map">
+      <iframe
+        class="map-frame"
+        src={MAP_EMBED}
+        title="Map showing CrossFit HITEC City"
+        loading="lazy"
+        allowfullscreen
+        referrerpolicy="no-referrer-when-downgrade"
+      ></iframe>
     </div>
   </div>
 
@@ -74,24 +77,6 @@ const INSTAGRAM = 'https://instagram.com/crossfithiteccity';
       glues them together */}
   <p class="careers-line"><strong>Coach with us?</strong> If you can fix a squat, run a room and genuinely care about people getting stronger, <a href={INSTAGRAM} target="_blank" rel="noopener">DM us</a>, <a href={WHATSAPP} target="_blank" rel="noopener">WhatsApp us</a> or mail <a href="mailto:akshit@unlockhealth.co.in">akshit@unlockhealth.co.in</a>.</p>
 </div>
-
-<script>
-  import { byId } from '../scripts/dom';
-
-  // swap the cover for the real map on the first tap
-  const map = byId('visitMap');
-  byId('mapCover').addEventListener('click', (e) => {
-    e.preventDefault();
-    const frame = document.createElement('iframe');
-    frame.src = map.dataset.embed ?? '';
-    frame.title = 'Map showing CrossFit HITEC City';
-    frame.className = 'map-frame';
-    frame.allowFullscreen = true;
-    frame.referrerPolicy = 'no-referrer-when-downgrade';
-    map.replaceChildren(frame);
-    frame.focus();
-  });
-</script>
 
 <style>
   /* info on the left, the map on the right. stacked on phones */
@@ -109,20 +94,9 @@ const INSTAGRAM = 'https://instagram.com/crossfithiteccity';
   .visit-reach a{color:var(--text);text-decoration:none;border-bottom:1px solid transparent;transition:color .2s,border-color .2s}
   .visit-reach a:hover{color:var(--orange);border-color:var(--orange)}
 
-  /* the map box. until tapped it's a cover drawn like a street grid, with a pin */
-  .visit-map{position:relative;min-height:22rem;border:1px solid var(--border);border-radius:6px;overflow:hidden;background:var(--bg2)}
-  .map-cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;text-decoration:none;color:var(--text);
-    background:
-      repeating-linear-gradient(0deg,transparent 0 46px,var(--border) 46px 48px),
-      repeating-linear-gradient(90deg,transparent 0 62px,var(--border) 62px 64px),
-      linear-gradient(32deg,transparent 48%,var(--border2) 48% 52%,transparent 52%),
-      var(--bg3)}
-  .map-pin{font-size:2.6rem;line-height:1}
-  .map-cta{font-family:var(--font-condensed);font-weight:700;font-size:1rem;letter-spacing:.12em;text-transform:uppercase;background:var(--orange);color:#fff;padding:.6rem 1.4rem;border-radius:3px;transition:transform .15s}
-  .map-note{font-family:var(--font-condensed);font-size:.8rem;letter-spacing:.06em;color:var(--text2);background:var(--bg2);padding:.1rem .5rem;border-radius:3px}
-  .map-cover:hover .map-cta{transform:translateY(-2px)}
-  .map-cover:focus-visible{outline:3px solid var(--orange);outline-offset:-3px}
-  .visit-map :global(.map-frame){position:absolute;inset:0;width:100%;height:100%;border:0}
+  /* the map box. the soft background shows for the moment before google's map arrives */
+  .visit-map{position:relative;min-height:22rem;border:1px solid var(--border);border-radius:6px;overflow:hidden;background:var(--bg3)}
+  .map-frame{position:absolute;inset:0;width:100%;height:100%;border:0}
   @media (max-width:760px){.visit-map{min-height:18rem}}
 
   /* the big orange free trial box */

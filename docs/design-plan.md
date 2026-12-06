@@ -105,7 +105,7 @@ everything is left aligned unless it says otherwise.
 6. wod generator with a timer for the workout it rolls, and the excuse buster as it is.
 7. questions: a few short answers, including "how much?" which says just ask us, with
    whatsapp and dm buttons. no prices on the site.
-8. visit: address, hours (from `src/data/schedule.json`), a map that only loads when tapped,
+8. visit: address, hours (from `src/data/schedule.json`), a google map that loads by itself as you scroll near it,
    and directions. careers becomes a short line under it.
 9. footer.
 
