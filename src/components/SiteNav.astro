@@ -1,7 +1,9 @@
 ---
 // the nav bar under the ticker. it sticks to the top while you scroll: logo, the four
-// main sections, the light / dark switch and the free trial button. on phones only the
-// logo, the switch and the button fit, the page is one long scroll anyway.
+// main sections, the gym clock, the light / dark switch and the free trial button. on
+// phones only the logo, the switch and the button fit, the page is one long scroll anyway.
+// the gym clock sits up here so the coach can open it on the box's laptop in one click
+// from anywhere on the page (phones get it in the footer).
 import { Image } from 'astro:assets';
 import ThemeToggle from './ThemeToggle.astro';
 import logo from '../assets/logo/logo.png';
@@ -22,6 +24,7 @@ import logoOnDark from '../assets/logo/logo-on-dark.png';
       <a class="nav-link" href="#visit">Visit</a>
     </div>
     <div class="nav-actions">
+      <a class="nav-clock" href="/clock">⏱️ Gym Clock</a>
       <ThemeToggle/>
       <a class="nav-cta js-trial" href="https://instagram.com/crossfithiteccity" target="_blank" rel="noopener">Free Trial</a>
     </div>
@@ -43,9 +46,18 @@ import logoOnDark from '../assets/logo/logo-on-dark.png';
   .nav-actions{margin-left:auto;display:flex;align-items:center;gap:.75rem}
   .nav-cta{background:var(--orange);color:#fff;font-family:var(--font-condensed);font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:.45rem 1.1rem;text-decoration:none;white-space:nowrap;clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);transition:background .2s}
   .nav-cta:hover{background:#c45e0e}
+  .nav-clock{font-family:var(--font-condensed);font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text);text-decoration:none;white-space:nowrap;border:1px solid var(--border2);border-radius:3px;padding:.4rem .8rem;transition:border-color .2s,color .2s}
+  .nav-clock:hover{border-color:var(--orange);color:var(--orange)}
+  .nav-clock:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+  /* small laptops and tablets: a little less room between things, so the gym clock
+     still fits on the same row */
+  @media (max-width:900px){
+    .nav-inner{gap:1.1rem}
+    .nav-links{gap:1rem}
+  }
   /* phones: the links don't fit next to everything else, so they step aside */
   @media (max-width:760px){
-    .nav-links{display:none}
+    .nav-links,.nav-clock{display:none}
     .nav-inner{gap:.75rem}
   }
   /* the smallest phones: a slightly smaller logo so the row still fits */
