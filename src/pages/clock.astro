@@ -1,0 +1,157 @@
+---
+// the gym clock, made for the tv at the box (a laptop plugged into the screen) but it works
+// on any phone too. a random photo from our collection sits behind big digits, a new one
+// on every refresh and never the same twice in a row. the clock itself is run by
+// src/scripts/gym-clock.ts.
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { photos } from '../data/gallery';
+import logoOnDark from '../assets/logo/logo-on-dark.png';
+---
+
+<BaseLayout
+  title="Gym Clock · CrossFit HITEC City"
+  description="The CrossFit HITEC City workout clock. For Time and AMRAP, with a 10 second countdown and beeps, made for the big screen at the box."
+>
+  <main class="clock" id="clock" data-state="idle" data-phase="idle">
+    <div class="clock-bg" aria-hidden="true">
+      {/* every photo is here, all hidden, and the script below shows the one it picks.
+          hidden lazy photos are never downloaded, so only the chosen one costs anything */}
+      {photos.map((photo) => (
+        <Image
+          class="clock-photo"
+          src={photo.image}
+          alt=""
+          widths={[1280, 1920]}
+          sizes="100vw"
+          quality={70}
+          loading="lazy"
+          hidden
+          style={`object-position:${photo.focus}`}
+        />
+      ))}
+      {/* runs right away so the photo is picked before the browser fetches any of them.
+          same idea as the hero, with its own memory of the last photo shown */}
+      <script is:inline>
+        (function () {
+          var imgs = document.currentScript.parentElement.querySelectorAll('.clock-photo');
+          // nothing saved comes back as null, and Number(null) is 0, a real photo
+          var last = -1;
+          try {
+            var saved = localStorage.getItem('cfhc-clock-last');
+            if (saved !== null) last = Number(saved);
+          } catch (e) {}
+          var skip = imgs.length > 1 && last >= 0 && last < imgs.length;
+          var pick = Math.floor(Math.random() * (skip ? imgs.length - 1 : imgs.length));
+          if (skip && pick >= last) pick++;
+          try { localStorage.setItem('cfhc-clock-last', String(pick)); } catch (e) {}
+          var chosen = imgs[pick];
+          chosen.hidden = false;
+          chosen.loading = 'eager';
+          // fades in once it's ready, instead of drawing in strip by strip
+          var show = function () { chosen.classList.add('shown'); };
+          if (chosen.complete) show();
+          else { chosen.addEventListener('load', show); chosen.addEventListener('error', show); }
+        })();
+      </script>
+    </div>
+
+    <header class="clock-top">
+      <a class="clock-logo" href="/">
+        <Image src={logoOnDark} alt="CrossFit HITEC City" height={40} densities={[1, 2]} loading="eager" />
+      </a>
+      <div class="clock-kinds" role="group" aria-label="Workout type">
+        <button class="clock-kind" type="button" data-kind="fortime" aria-pressed="true">For Time</button>
+        <button class="clock-kind" type="button" data-kind="amrap" aria-pressed="false">AMRAP</button>
+      </div>
+    </header>
+
+    <div class="clock-face">
+      <p class="clock-label" id="clockLabel" aria-live="polite">For time</p>
+      <div class="clock-digits" id="clockDigits" role="timer">0:00</div>
+    </div>
+
+    <div class="clock-controls">
+      <div class="clock-stepper" role="group" aria-label="Minutes">
+        <button class="step-btn" id="clockFewer" type="button" aria-label="One minute less">−</button>
+        <span class="step-value" id="clockMinutes" aria-live="polite">No time cap</span>
+        <button class="step-btn" id="clockMore" type="button" aria-label="One minute more">+</button>
+      </div>
+      <div class="clock-actions">
+        <button class="clock-btn go" id="clockStart" type="button">▶ Start</button>
+        <button class="clock-btn" id="clockReset" type="button">↺ Reset</button>
+      </div>
+    </div>
+
+    <noscript>
+      <p class="clock-noscript">The clock needs JavaScript. Turn it on in your browser and refresh.</p>
+      <style>.clock-photo:first-child{display:block!important;opacity:1!important}.clock-controls{display:none}</style>
+    </noscript>
+  </main>
+</BaseLayout>
+
+<script>
+  import '../scripts/gym-clock';
+</script>
+
+<style>
+  /* always dark, whatever the site theme: white and orange on a darkened photo */
+  .clock{position:relative;isolation:isolate;overflow:hidden;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;color:#fff;background:#0b0b0b}
+
+  /* the photo, darkened so the digits stand out from across the room, with the slash
+     lines from the theme on top */
+  .clock-bg{position:absolute;inset:0;z-index:-1}
+  .clock-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
+  .clock-photo[hidden]{display:none}
+  .clock-photo.shown{opacity:1}
+  .clock-bg::after{content:'';position:absolute;inset:0;background:
+    repeating-linear-gradient(60deg,rgba(232,119,34,.07) 0 1px,transparent 1px 60px),
+    radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.5),rgba(0,0,0,.85) 75%)}
+
+  .clock-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;padding:1.25rem clamp(1rem,3vw,2.5rem)}
+  .clock-logo{display:flex}
+  .clock-logo img{height:40px;width:auto}
+
+  /* the workout types, like tabs. the chosen one is orange */
+  .clock-kinds{display:flex;flex-wrap:wrap;gap:.4rem}
+  .clock-kind{font-family:var(--font-condensed);font-size:1rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.25);border-radius:3px;padding:.55rem 1.1rem;cursor:pointer;transition:background .2s,border-color .2s}
+  .clock-kind:hover{border-color:var(--orange)}
+  .clock-kind[aria-pressed="true"]{background:var(--orange);border-color:var(--orange)}
+  .clock-kind:disabled{cursor:default;opacity:.45}
+  .clock-kind[aria-pressed="true"]:disabled{opacity:1}
+
+  .clock-face{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 1rem}
+  .clock-label{font-family:var(--font-condensed);font-size:clamp(1.1rem,2.8vw,2.4rem);font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.88);min-height:1.3em}
+  /* as big as the screen allows. the height cap keeps it on short, wide screens */
+  .clock-digits{display:flex;justify-content:center;font-family:var(--font-display);font-size:min(44vw,60svh);line-height:.95;color:#fff;text-shadow:0 .03em .25em rgba(0,0,0,.5);transition:color .3s}
+  .clock.long .clock-digits{font-size:min(32vw,60svh)}
+  /* every digit gets the same width, so 1:11 and 0:00 take the same room */
+  .clock-digits :global(.num){display:inline-block;width:.42em;text-align:center}
+  .clock-digits :global(.colon){display:inline-block;width:.22em;text-align:center}
+  /* orange while the workout runs, white for get ready and when it's over */
+  .clock[data-phase="work"] .clock-digits{color:var(--orange)}
+  .clock[data-state="paused"] .clock-digits{opacity:.55}
+
+  .clock-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1rem 1.5rem;padding:1rem clamp(1rem,3vw,2.5rem) 2rem}
+
+  /* minus, the minutes, plus */
+  .clock-stepper{display:flex;align-items:center;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.25);border-radius:4px}
+  .step-btn{width:3.2rem;height:3.2rem;font-size:1.6rem;line-height:1;color:#fff;background:transparent;border:0;cursor:pointer}
+  .step-btn:hover{color:var(--orange)}
+  .step-btn:disabled{opacity:.3;cursor:default;color:#fff}
+  .step-value{min-width:9.5rem;text-align:center;font-family:var(--font-condensed);font-size:1.15rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+
+  .clock-actions{display:flex;gap:.75rem}
+  .clock-btn{font-family:var(--font-condensed);font-size:1.15rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.3);border-radius:3px;padding:.85rem 1.8rem;cursor:pointer;transition:border-color .2s,transform .15s}
+  .clock-btn:hover{border-color:var(--orange);transform:translateY(-2px)}
+  .clock-btn.go{background:var(--orange);border-color:var(--orange);min-width:11rem;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%)}
+  .clock-btn.go:hover{background:#c45e0e}
+
+  .clock-kind:focus-visible,.step-btn:focus-visible,.clock-btn:focus-visible,.clock-logo:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+  .clock-noscript{text-align:center;padding:0 1rem 2rem;font-family:var(--font-condensed);font-size:1.1rem}
+
+  @media (prefers-reduced-motion:reduce){
+    .clock-photo,.clock-digits,.clock-btn{transition:none}
+  }
+</style>

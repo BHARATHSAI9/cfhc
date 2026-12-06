@@ -4,6 +4,10 @@ import { defineConfig, fontProviders } from 'astro/config';
 export default defineConfig({
   // the real domain, used for things like canonical links and the sitemap later
   site: 'https://crossfithiteccity.com',
+  // pages come out as clock.html instead of clock/index.html, so cloudflare serves
+  // crossfithiteccity.com/clock as it is, without bouncing it to /clock/ first
+  build: { format: 'file' },
+  trailingSlash: 'never',
   // keeps each component's styles to that component without making its selectors
   // any stronger, so css rules win or lose exactly like they would in a plain css file
   scopedStyleStrategy: 'where',

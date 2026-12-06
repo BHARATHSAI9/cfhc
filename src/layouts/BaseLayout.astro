@@ -20,8 +20,9 @@ interface Props {
 
 const { title, description, shareDescription = description, robots = 'index, follow' } = Astro.props;
 
-// the full url of this page on the real domain, e.g. https://crossfithiteccity.com/
-const pageUrl = new URL(Astro.url.pathname, Astro.site);
+// the full url of this page on the real domain, e.g. https://crossfithiteccity.com/clock.
+// pages are built as files like clock.html, so the ending comes off (and index.html is just /)
+const pageUrl = new URL(Astro.url.pathname.replace(/(index)?\.html$/, ''), Astro.site);
 const shareImage = new URL('/og-image.png', Astro.site);
 ---
 

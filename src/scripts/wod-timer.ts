@@ -1,8 +1,10 @@
 // the timer under a rolled workout. it counts in 3-2-1, then runs as a stopwatch, an
 // amrap countdown or an emom (a new minute every 60 seconds), beeping as it goes.
 // time is worked out from the real clock, not by counting ticks, so it stays right
-// even if the phone puts the page to sleep for a bit.
+// even if the phone puts the page to sleep for a bit. the beeps, the screen staying on
+// and the time text come from timer-kit.ts, shared with the gym clock.
 import { byId } from './dom';
+import { clockText, wakeSound, beep, keepScreenOn } from './timer-kit';
 import type { WodTimer } from '../data/wods';
 
 const GET_READY = 3000;
@@ -24,50 +26,10 @@ let ticker: number | undefined;
 let lastMinute = 0;
 let lastReadySecond = 0;
 
-// "754000" -> "12:34". countdowns round up, so the last second shows 0:01, not 0:00
-function mmss(ms: number, roundUp = false) {
-  const total = Math.max(0, roundUp ? Math.ceil(ms / 1000) : Math.floor(ms / 1000));
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
-}
-
-// a short beep. the sound needs a tap to get going, which the start button gives it
-let audio: AudioContext | undefined;
-function beep(pitch = 660, seconds = 0.15) {
-  if (!audio) return;
-  const now = audio.currentTime;
-  const tone = audio.createOscillator();
-  const volume = audio.createGain();
-  tone.frequency.value = pitch;
-  volume.gain.setValueAtTime(0.25, now);
-  volume.gain.exponentialRampToValueAtTime(0.001, now + seconds);
-  tone.connect(volume).connect(audio.destination);
-  tone.start(now);
-  tone.stop(now + seconds);
-}
-
-// keeps the phone screen on while the clock runs. not every browser can, and that's fine
-let screenLock: WakeLockSentinel | null = null;
-async function keepScreenOn(on: boolean) {
-  try {
-    if (on && !screenLock && 'wakeLock' in navigator) {
-      screenLock = await navigator.wakeLock.request('screen');
-      screenLock.addEventListener('release', () => (screenLock = null));
-    } else if (!on && screenLock) {
-      await screenLock.release();
-    }
-  } catch {
-    // the browser said no, maybe low battery. the timer still works
-  }
-}
-// the browser drops the lock when you switch apps, so ask again on the way back
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && state === 'running') keepScreenOn(true);
-});
-
 const elapsed = () => banked + (state === 'running' ? performance.now() - runningSince : 0);
 
 function idleText() {
-  if (timer.kind === 'amrap') return { clock: mmss(timer.minutes * 60000), label: `AMRAP ${timer.minutes}: counts down` };
+  if (timer.kind === 'amrap') return { clock: clockText(timer.minutes * 60000), label: `AMRAP ${timer.minutes}: counts down` };
   if (timer.kind === 'emom') return { clock: '1:00', label: timer.minutes ? `EMOM ${timer.minutes}: a new minute every 60 seconds` : 'EMOM: a new minute every 60 seconds' };
   return { clock: '0:00', label: 'For time: counts up' };
 }
@@ -116,7 +78,7 @@ function tick() {
   }
 
   if (timer.kind === 'up') {
-    clock.textContent = mmss(workout);
+    clock.textContent = clockText(workout);
     setLabel(state === 'paused' ? 'Paused' : 'Go! Counting up');
   } else if (timer.kind === 'amrap') {
     const left = timer.minutes * 60000 - workout;
@@ -124,10 +86,10 @@ function tick() {
       clock.textContent = '0:00';
       return finish('Time! Count your rounds');
     }
-    clock.textContent = mmss(left, true);
+    clock.textContent = clockText(left, true);
     setLabel(state === 'paused' ? 'Paused' : 'Time left');
   } else {
-    clock.textContent = mmss(60000 - (workout % 60000), true);
+    clock.textContent = clockText(60000 - (workout % 60000), true);
     const of = timer.minutes ? ` of ${timer.minutes}` : '';
     setLabel(state === 'paused' ? `Paused, minute ${minute}${of}` : `Minute ${minute}${of}`);
   }
@@ -139,8 +101,7 @@ function stopTicking() {
 }
 
 function start() {
-  audio ??= new AudioContext();
-  audio.resume();
+  wakeSound();
   if (state === 'done' || state === 'idle') {
     banked = 0;
     lastMinute = 0;

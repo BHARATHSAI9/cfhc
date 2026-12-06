@@ -37,6 +37,10 @@ stops and says exactly where.
 each section of the page is its own file in `src/components`, and `src/pages/index.astro`
 lists them in order.
 
+the gym clock for the tv at the box is its own page, `/clock`. the page is
+`src/pages/clock.astro` and the clock itself is `src/scripts/gym-clock.ts`. its background
+is any photo from `src/data/gallery.json`.
+
 ## adding photos
 
 camera photos are huge, so shrink them first:
