@@ -11,7 +11,7 @@ import logoOnDark from '../assets/logo/logo-on-dark.png';
 
 <BaseLayout
   title="Gym Clock · CrossFit HITEC City"
-  description="The CrossFit HITEC City workout clock. For Time and AMRAP, with a 10 second countdown and beeps, made for the big screen at the box."
+  description="The CrossFit HITEC City workout clock. For Time, AMRAP, EMOM, Tabata and intervals, with a 10 second countdown and beeps, made for the big screen at the box."
 >
   <main class="clock" id="clock" data-state="idle" data-phase="idle">
     <div class="clock-bg" aria-hidden="true">
@@ -63,20 +63,21 @@ import logoOnDark from '../assets/logo/logo-on-dark.png';
       <div class="clock-kinds" role="group" aria-label="Workout type">
         <button class="clock-kind" type="button" data-kind="fortime" aria-pressed="true">For Time</button>
         <button class="clock-kind" type="button" data-kind="amrap" aria-pressed="false">AMRAP</button>
+        <button class="clock-kind" type="button" data-kind="emom" aria-pressed="false">EMOM</button>
+        <button class="clock-kind" type="button" data-kind="tabata" aria-pressed="false">Tabata</button>
+        <button class="clock-kind" type="button" data-kind="intervals" aria-pressed="false">Intervals</button>
       </div>
     </header>
 
     <div class="clock-face">
       <p class="clock-label" id="clockLabel" aria-live="polite">For time</p>
       <div class="clock-digits" id="clockDigits" role="timer">0:00</div>
+      <p class="clock-round" id="clockRound"></p>
     </div>
 
     <div class="clock-controls">
-      <div class="clock-stepper" role="group" aria-label="Minutes">
-        <button class="step-btn" id="clockFewer" type="button" aria-label="One minute less">−</button>
-        <span class="step-value" id="clockMinutes" aria-live="polite">No time cap</span>
-        <button class="step-btn" id="clockMore" type="button" aria-label="One minute more">+</button>
-      </div>
+      {/* the script fills this with the settings for the chosen workout type */}
+      <div class="clock-settings" id="clockSettings"></div>
       <div class="clock-actions">
         <button class="clock-btn go" id="clockStart" type="button">▶ Start</button>
         <button class="clock-btn" id="clockReset" type="button">↺ Reset</button>
@@ -122,24 +123,32 @@ import logoOnDark from '../assets/logo/logo-on-dark.png';
 
   .clock-face{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 1rem}
   .clock-label{font-family:var(--font-condensed);font-size:clamp(1.1rem,2.8vw,2.4rem);font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.88);min-height:1.3em}
-  /* as big as the screen allows. the height cap keeps it on short, wide screens */
-  .clock-digits{display:flex;justify-content:center;font-family:var(--font-display);font-size:min(44vw,60svh);line-height:.95;color:#fff;text-shadow:0 .03em .25em rgba(0,0,0,.5);transition:color .3s}
+  /* as big as the screen allows. the height cap keeps it on short, wide screens. bebas
+     leaves empty space under its digits, the negative margin pulls the round line up into it */
+  .clock-digits{display:flex;justify-content:center;font-family:var(--font-display);font-size:min(44vw,60svh);line-height:.95;margin-bottom:-.12em;color:#fff;text-shadow:0 .03em .25em rgba(0,0,0,.5);transition:color .3s}
   .clock.long .clock-digits{font-size:min(32vw,60svh)}
   /* every digit gets the same width, so 1:11 and 0:00 take the same room */
   .clock-digits :global(.num){display:inline-block;width:.42em;text-align:center}
   .clock-digits :global(.colon){display:inline-block;width:.22em;text-align:center}
-  /* orange while the workout runs, white for get ready and when it's over */
+  /* orange while working, white for get ready, rest and when it's over */
   .clock[data-phase="work"] .clock-digits{color:var(--orange)}
   .clock[data-state="paused"] .clock-digits{opacity:.55}
+  /* the round, like "Round 3 of 8". kept the same height when empty so the digits don't jump */
+  .clock-round{font-family:var(--font-condensed);font-size:clamp(1.1rem,3vw,2.6rem);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.88);min-height:1.3em;margin-top:.2em}
+  /* rest gets its own look on the label too, so it reads from across the room */
+  .clock[data-phase="rest"] .clock-label{color:#fff;background:rgba(255,255,255,.14);padding:.05em .8em;border-radius:4px}
 
   .clock-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1rem 1.5rem;padding:1rem clamp(1rem,3vw,2.5rem) 2rem}
 
-  /* minus, the minutes, plus */
-  .clock-stepper{display:flex;align-items:center;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.25);border-radius:4px}
-  .step-btn{width:3.2rem;height:3.2rem;font-size:1.6rem;line-height:1;color:#fff;background:transparent;border:0;cursor:pointer}
-  .step-btn:hover{color:var(--orange)}
-  .step-btn:disabled{opacity:.3;cursor:default;color:#fff}
-  .step-value{min-width:9.5rem;text-align:center;font-family:var(--font-condensed);font-size:1.15rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+  /* each setting: minus, its name and value, plus */
+  .clock-settings{display:flex;flex-wrap:wrap;justify-content:center;gap:.75rem}
+  .clock-settings :global(.clock-stepper){display:flex;align-items:center;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.25);border-radius:4px}
+  .clock-settings :global(.step-btn){width:3.2rem;height:3.2rem;font-size:1.6rem;line-height:1;color:#fff;background:transparent;border:0;cursor:pointer}
+  .clock-settings :global(.step-btn:hover){color:var(--orange)}
+  .clock-settings :global(.step-btn:disabled){opacity:.3;cursor:default;color:#fff}
+  .clock-settings :global(.step-middle){display:flex;flex-direction:column;align-items:center;min-width:5.5rem;line-height:1.1}
+  .clock-settings :global(.step-name){font-family:var(--font-condensed);font-size:.72rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+  .clock-settings :global(.step-value){font-family:var(--font-condensed);font-size:1.2rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 
   .clock-actions{display:flex;gap:.75rem}
   .clock-btn{font-family:var(--font-condensed);font-size:1.15rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.3);border-radius:3px;padding:.85rem 1.8rem;cursor:pointer;transition:border-color .2s,transform .15s}
@@ -147,7 +156,7 @@ import logoOnDark from '../assets/logo/logo-on-dark.png';
   .clock-btn.go{background:var(--orange);border-color:var(--orange);min-width:11rem;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%)}
   .clock-btn.go:hover{background:#c45e0e}
 
-  .clock-kind:focus-visible,.step-btn:focus-visible,.clock-btn:focus-visible,.clock-logo:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  .clock-kind:focus-visible,.clock-settings :global(.step-btn:focus-visible),.clock-btn:focus-visible,.clock-logo:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
   .clock-noscript{text-align:center;padding:0 1rem 2rem;font-family:var(--font-condensed);font-size:1.1rem}
 
